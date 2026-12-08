@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Check,
   ClipboardPaste,
   Copy,
   Download,
   EllipsisVertical,
+  FileText,
   FileX,
   PencilLine,
   Printer,
@@ -26,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useScreenplayMargins } from "@/hooks/use-screenplay-margins";
+import { useScreenplayPaper } from "@/hooks/use-screenplay-paper";
 import { rememberReadableSelection } from "@/lib/markdown/speech";
 import type { LoadedFile } from "@/lib/markdown/types";
 import { cn } from "@/lib/utils";
@@ -108,6 +110,37 @@ export function CopySourceButton({ content }: { content: string }) {
   );
 }
 
+// A setting in a menu, drawn as a switch rather than a check mark, so it
+// reads as on or off. The switch is a picture: the whole row is the control.
+function MenuToggle({
+  checked,
+  icon,
+  label,
+  onCheckedChange,
+}: {
+  checked: boolean;
+  icon: ReactNode;
+  label: string;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <DropdownMenuCheckboxItem
+      checked={checked}
+      className="group/toggle pr-2 [&_[data-slot=dropdown-menu-checkbox-item-indicator]]:hidden"
+      onCheckedChange={onCheckedChange}
+    >
+      {icon}
+      {label}
+      <span
+        aria-hidden="true"
+        className="ml-auto flex h-[18px] w-8 shrink-0 items-center rounded-full bg-input p-px transition-colors group-data-checked/toggle:bg-primary dark:bg-input/80 dark:group-data-checked/toggle:bg-primary"
+      >
+        <span className="size-4 rounded-full bg-background shadow-xs transition-transform group-data-checked/toggle:translate-x-[14px] dark:bg-foreground dark:group-data-checked/toggle:bg-primary-foreground" />
+      </span>
+    </DropdownMenuCheckboxItem>
+  );
+}
+
 // Document actions used now and then, kept behind one button so the toolbar
 // shows only what is used all the time.
 export function DocumentActionsMenu({
@@ -122,6 +155,7 @@ export function DocumentActionsMenu({
   onPaste: () => void;
 }) {
   const [margins, setMargins] = useScreenplayMargins();
+  const [paper, setPaper] = useScreenplayPaper();
   const downloadLabel =
     kind === "pdf"
       ? "Export text as .md"
@@ -168,16 +202,24 @@ export function DocumentActionsMenu({
               Print or save as PDF…
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            {/* On screen only: printing always keeps the printed margins. */}
-            <DropdownMenuCheckboxItem
+            {/* On screen only: printing always keeps the printed margins
+                and white paper. */}
+            <MenuToggle
               checked={margins === "print"}
+              icon={<Proportions aria-hidden="true" />}
+              label="Print margins"
               onCheckedChange={(checked) =>
                 setMargins(checked ? "print" : "tight")
               }
-            >
-              <Proportions aria-hidden="true" />
-              Print margins
-            </DropdownMenuCheckboxItem>
+            />
+            <MenuToggle
+              checked={paper === "white"}
+              icon={<FileText aria-hidden="true" />}
+              label="White pages"
+              onCheckedChange={(checked) =>
+                setPaper(checked ? "white" : "theme")
+              }
+            />
           </>
         ) : null}
       </DropdownMenuContent>

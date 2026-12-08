@@ -728,6 +728,15 @@
     gap: 1.5rem;
   }
 
+  /* White pages: in dark mode the script keeps the printed page's white
+     paper and dark ink, while the app around it stays dark. */
+  .dark .screenplay-preview[data-paper="white"] {
+    --foreground: oklch(0.145 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --paper: oklch(1 0 0);
+    color: var(--foreground);
+  }
+
   /* The edge is a shadow, not a border, so the body keeps its full 60
      characters. */
   .screenplay-page {
