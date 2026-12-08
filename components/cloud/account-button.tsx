@@ -15,17 +15,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
+// Where the button sits: the tab strip, or a phone's dock.
+const SIZES = {
+  dock: { account: "size-8", signIn: "h-8 px-3" },
+  header: { account: "mb-0.5 size-9", signIn: "mb-0.5 h-8 px-3" },
+};
+
 /**
  * Signing in, which only matters for documents kept in the cloud. Signed
- * out it is a quiet sign-in button; signed in, the account's picture opens
- * the cloud documents and signing out. Nothing shows in a build without a
- * cloud.
+ * out it is a labelled Sign in button, so it reads as one beside the icon
+ * buttons; signed in, the account's picture opens the cloud documents and
+ * signing out. Nothing shows in a build without a cloud.
  */
 export function AccountButton({
-  className = "mb-0.5 size-9",
+  placement = "header",
 }: {
-  className?: string;
+  placement?: keyof typeof SIZES;
 }) {
+  const sizes = SIZES[placement];
   const cloud = useCloud();
 
   if (!cloud || cloud.isLoading) {
@@ -35,15 +42,15 @@ export function AccountButton({
   if (!cloud.isSignedIn) {
     return (
       <Button
-        aria-label="Sign in to keep documents in the cloud"
-        className={cn("shrink-0 rounded-full", className)}
+        className={cn("shrink-0 gap-1.5 rounded-full", sizes.signIn)}
         onClick={cloud.signIn}
-        size="icon-sm"
+        size="sm"
         title="Sign in to keep documents in the cloud"
         type="button"
-        variant="ghost"
+        variant="outline"
       >
         <LogIn aria-hidden="true" />
+        Sign in
       </Button>
     );
   }
@@ -58,7 +65,7 @@ export function AccountButton({
         render={
           <Button
             aria-label={`Account: ${label}`}
-            className={cn("shrink-0 rounded-full p-0", className)}
+            className={cn("shrink-0 rounded-full p-0", sizes.account)}
             size="icon-sm"
             title={label}
             type="button"

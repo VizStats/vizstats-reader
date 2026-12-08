@@ -3,9 +3,7 @@
 import { Fragment, useState, type DragEvent, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
 
-import { ModeToggle } from "@/components/mode-toggle";
 import { AccountButton } from "@/components/cloud/account-button";
-import { ReaderStorageMenu } from "@/components/markdown-reader/reader-storage-menu";
 import { ReaderTabGroupLabel } from "@/components/markdown-reader/reader-tab-group-label";
 import { ReaderTabTrigger } from "@/components/markdown-reader/reader-tab-trigger";
 import {
@@ -48,7 +46,6 @@ export function ReaderTabs({
   activeTabId,
   className,
   groups,
-  onClearSession,
   onCloseTab,
   onCreateTabGroup,
   onMoveTabToGroup,
@@ -61,13 +58,12 @@ export function ReaderTabs({
   onUngroupTabs,
   onUpdateTabGroup,
   persistenceStatus,
-  showAppControls = true,
+  showAccount = true,
   tabs,
 }: {
   activeTabId: string;
   className?: string;
   groups: ReaderTabGroup[];
-  onClearSession: () => void;
   onCloseTab: (tabId: string) => void;
   onCreateTabGroup: (tabId: string) => void;
   onMoveTabToGroup: (tabId: string, groupId: null | string) => void;
@@ -91,9 +87,9 @@ export function ReaderTabs({
     updates: Partial<Pick<ReaderTabGroup, "collapsed" | "color" | "name">>,
   ) => void;
   persistenceStatus: ReaderPersistenceStatus;
-  // Storage and theme sit at the strip's end, except on a phone, where the
-  // dock holds them (PhoneDock).
-  showAppControls?: boolean;
+  // Sign in sits at the strip's end, except on a phone, where the dock holds
+  // it. Storage and theme live in the dock on every screen.
+  showAccount?: boolean;
   tabs: ReaderTab[];
 }) {
   const { activeTabRef, tabListRef } = useActiveTabScroll(
@@ -543,21 +539,7 @@ export function ReaderTabs({
         </div>
       )}
 
-      {showAppControls ? <AccountButton /> : null}
-
-      {/* Nothing is saved, and nothing can be cleared, until a tab holds a document. */}
-      {showAppControls && tabs.some((tab) => tab.file) ? (
-        <ReaderStorageMenu
-          onClearSession={onClearSession}
-          status={persistenceStatus}
-        />
-      ) : null}
-
-      {showAppControls ? (
-        <div className="mb-0.5 shrink-0">
-          <ModeToggle />
-        </div>
-      ) : null}
+      {showAccount ? <AccountButton /> : null}
     </div>
   );
 }

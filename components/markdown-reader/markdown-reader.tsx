@@ -590,23 +590,29 @@ export function MarkdownReader() {
       </div>
     </>
   ) : null;
+  // Storage and theme live in the dock on every screen, leaving the tab strip
+  // to the tabs and Sign in. Nothing is saved, and nothing can be cleared,
+  // until a tab holds a document.
+  const appControls = (
+    <>
+      {readerState.tabs.some((tab) => tab.file) ? (
+        <ReaderStorageMenu
+          className="size-8 rounded-full"
+          onClearSession={handleClearReaderSession}
+          status={persistenceStatus}
+        />
+      ) : null}
+      <ModeToggle className="size-8 rounded-full" />
+    </>
+  );
   const dock = isPhone ? (
     <PhoneDock
       actions={documentActions}
-      // On a phone the account, storage and theme leave the tab strip for the
-      // dock, above the document's own actions; nothing is saved until a tab
-      // holds one.
+      // On a phone Sign in joins them, above the document's own actions.
       appControls={
         <>
-          <AccountButton className="size-8 rounded-full" />
-          {readerState.tabs.some((tab) => tab.file) ? (
-            <ReaderStorageMenu
-              className="size-8 rounded-full"
-              onClearSession={handleClearReaderSession}
-              status={persistenceStatus}
-            />
-          ) : null}
-          <ModeToggle className="size-8 rounded-full" />
+          <AccountButton placement="dock" />
+          {appControls}
         </>
       }
       canReadAloud={Boolean(file) && activeModel.readAloudChunks.length > 0}
@@ -621,18 +627,32 @@ export function MarkdownReader() {
         ),
       )}
     />
-  ) : !file ? null : (
+  ) : (
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
-      <div className="overlay-surface pointer-events-auto flex w-[min(100%,54rem)] max-w-full items-center gap-1 rounded-full p-1.5">
-        {readAloudToolbar("flex min-w-0 flex-1")}
+      {file ? (
+        <div className="overlay-surface pointer-events-auto flex w-[min(100%,58rem)] max-w-full items-center gap-1 rounded-full p-1.5">
+          {readAloudToolbar("flex min-w-0 flex-1")}
 
-        <span
-          aria-hidden="true"
-          className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
-        />
+          <span
+            aria-hidden="true"
+            className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
+          />
 
-        {documentActions}
-      </div>
+          {documentActions}
+
+          <span
+            aria-hidden="true"
+            className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
+          />
+
+          <div className="flex shrink-0 items-center gap-1">{appControls}</div>
+        </div>
+      ) : (
+        // With no document open the dock keeps only storage and theme.
+        <div className="overlay-surface pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
+          {appControls}
+        </div>
+      )}
     </div>
   );
 
@@ -686,7 +706,6 @@ export function MarkdownReader() {
             <ReaderTabs
               activeTabId={readerState.activeTabId}
               groups={readerState.groups}
-              onClearSession={handleClearReaderSession}
               onCloseTab={closeTab}
               onCreateTabGroup={createTabGroup}
               onMoveTabToGroup={moveTabIntoGroup}
@@ -699,7 +718,7 @@ export function MarkdownReader() {
               onUngroupTabs={removeTabGroup}
               onUpdateTabGroup={changeTabGroup}
               persistenceStatus={persistenceStatus}
-              showAppControls={!isPhone}
+              showAccount={!isPhone}
               tabs={readerState.tabs}
             />
           </div>
