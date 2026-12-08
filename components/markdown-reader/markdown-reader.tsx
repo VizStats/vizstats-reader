@@ -6,7 +6,6 @@ import {
   useState,
   type ClipboardEvent,
   type CSSProperties,
-  type ReactNode,
 } from "react";
 import {
   BookOpen,
@@ -32,8 +31,11 @@ import {
 import { PhoneDock } from "@/components/markdown-reader/phone-dock";
 import { AccountButton } from "@/components/cloud/account-button";
 import { CloudLayer, useCloud } from "@/components/cloud/cloud-layer";
-import { CloudMenuItems } from "@/components/cloud/cloud-menu-items";
-import { ReaderStorageMenu } from "@/components/markdown-reader/reader-storage-menu";
+import { CloudSaveButton } from "@/components/cloud/cloud-save-button";
+import {
+  ClearSessionDialog,
+  StorageMenuItems,
+} from "@/components/markdown-reader/reader-storage-menu";
 import { TextSizeControl } from "@/components/markdown-reader/text-size-control";
 import { ModeToggle } from "@/components/mode-toggle";
 import {
@@ -79,6 +81,7 @@ const DOCK_SEGMENT =
 
 export function MarkdownReader() {
   const [isPasteDialogOpen, setIsPasteDialogOpen] = useState(false);
+  const [isClearSessionOpen, setIsClearSessionOpen] = useState(false);
   const {
     clearReaderSession,
     commitReaderState,
@@ -579,43 +582,33 @@ export function MarkdownReader() {
         {!splitTab && file.kind !== "pdf" ? (
           <CopySourceButton content={file.content} />
         ) : null}
+        <CloudSaveButton file={file} tabId={activeTab.id} />
         <DocumentActionsMenu
           kind={file.kind}
           onDownload={downloadDocument}
           onOpenFile={openFilePicker}
           onPaste={() => setIsPasteDialogOpen(true)}
         >
-          <CloudMenuItems file={file} tabId={activeTab.id} />
+          {/* Where this browser keeps the documents, and clearing them. */}
+          <StorageMenuItems
+            onClear={() => setIsClearSessionOpen(true)}
+            status={persistenceStatus}
+          />
         </DocumentActionsMenu>
         <RemoveDocumentButton onRemove={resetReader} />
       </div>
     </>
   ) : null;
-  // Storage and theme live in the dock on every screen, leaving the tab strip
-  // to the tabs and Sign in; signed in, the theme moves to the account menu.
-  // Nothing is saved, and nothing can be cleared, until a tab holds a
-  // document.
-  const storageMenu = readerState.tabs.some((tab) => tab.file) ? (
-    <ReaderStorageMenu
-      className="size-8 rounded-full"
-      onClearSession={handleClearReaderSession}
-      status={persistenceStatus}
-    />
-  ) : null;
-  const appControls = (
-    <>
-      {storageMenu}
-      <DockThemeToggle />
-    </>
-  );
+  // The theme sits at the dock's end while signed out (signed in, it moves to
+  // the account menu); local storage lives in the ⋮ menu.
   const dock = isPhone ? (
     <PhoneDock
       actions={documentActions}
-      // On a phone Sign in joins them, above the document's own actions.
+      // On a phone Sign in joins it, above the document's own actions.
       appControls={
         <>
           <AccountButton placement="dock" />
-          {appControls}
+          <DockThemeToggle />
         </>
       }
       canReadAloud={Boolean(file) && activeModel.readAloudChunks.length > 0}
@@ -630,29 +623,21 @@ export function MarkdownReader() {
         ),
       )}
     />
-  ) : (
+  ) : // With no document open there is no dock: the opening page stays clear.
+  !file ? null : (
     <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
-      {file ? (
-        <div className="overlay-surface pointer-events-auto flex w-[min(100%,58rem)] max-w-full items-center gap-1 rounded-full p-1.5">
-          {readAloudToolbar("flex min-w-0 flex-1")}
+      <div className="overlay-surface pointer-events-auto flex w-[min(100%,58rem)] max-w-full items-center gap-1 rounded-full p-1.5">
+        {readAloudToolbar("flex min-w-0 flex-1")}
 
-          <span
-            aria-hidden="true"
-            className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
-          />
+        <span
+          aria-hidden="true"
+          className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
+        />
 
-          {documentActions}
+        {documentActions}
 
-          <span
-            aria-hidden="true"
-            className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
-          />
-
-          <div className="flex shrink-0 items-center gap-1">{appControls}</div>
-        </div>
-      ) : (
-        <EmptyDock storageMenu={storageMenu} />
-      )}
+        <DockThemeToggle divider />
+      </div>
     </div>
   );
 
@@ -809,33 +794,36 @@ export function MarkdownReader() {
           onOpenChange={setIsPasteDialogOpen}
           open={isPasteDialogOpen}
         />
+
+        <ClearSessionDialog
+          onConfirm={handleClearReaderSession}
+          onOpenChange={setIsClearSessionOpen}
+          open={isClearSessionOpen}
+        />
       </main>
     </CloudLayer>
   );
 }
 
 // The dock's theme button, which gives way to the account menu's theme choice
-// once someone signs in.
-function DockThemeToggle() {
+// once someone signs in, its divider with it.
+function DockThemeToggle({ divider = false }: { divider?: boolean }) {
   const cloud = useCloud();
 
-  return cloud?.isSignedIn ? null : (
-    <ModeToggle className="size-8 rounded-full" />
-  );
-}
-
-// With no document open the dock keeps only storage, with the theme beside
-// it when signed out. The theme never stands alone on the opening page.
-function EmptyDock({ storageMenu }: { storageMenu: ReactNode }) {
-  if (!storageMenu) {
+  if (cloud?.isSignedIn) {
     return null;
   }
 
   return (
-    <div className="overlay-surface pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
-      {storageMenu}
-      <DockThemeToggle />
-    </div>
+    <>
+      {divider ? (
+        <span
+          aria-hidden="true"
+          className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
+        />
+      ) : null}
+      <ModeToggle className="size-8 shrink-0 rounded-full" />
+    </>
   );
 }
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { AlertCircle, HardDrive, LoaderCircle, Trash2 } from "lucide-react";
 
 import {
@@ -13,28 +12,25 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ReaderPersistenceStatus } from "@/hooks/use-reader-session";
 import { cn } from "@/lib/utils";
 
-export function ReaderStorageMenu({
-  className = "mb-0.5 size-9",
-  onClearSession,
+/**
+ * Where this browser keeps the open documents, at the foot of the ⋮ menu:
+ * whether they are saved, and a way to clear them. The confirmation is its
+ * own dialog (ClearSessionDialog), outside the menu that closes under it.
+ */
+export function StorageMenuItems({
+  onClear,
   status,
 }: {
-  className?: string;
-  onClearSession: () => void;
+  onClear: () => void;
   status: ReaderPersistenceStatus;
 }) {
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-
   if (status === "unavailable") {
     return null;
   }
@@ -49,78 +45,63 @@ export function ReaderStorageMenu({
         : status === "error"
           ? "Autosave paused"
           : "Saved to this browser";
-
   const StatusIcon = isBusy ? LoaderCircle : isError ? AlertCircle : HardDrive;
-  // The trigger stays still while saving; only a failure needs attention.
-  const TriggerIcon = isError ? AlertCircle : HardDrive;
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={statusLabel}
-              className={cn(
-                "shrink-0",
-                className,
-                isError ? "text-destructive" : "text-muted-foreground",
-              )}
-              size="icon"
-              type="button"
-              variant="ghost"
-            />
-          }
-        >
-          <TriggerIcon className="size-4" aria-hidden="true" />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
-          <div className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-muted-foreground">
-            <StatusIcon
-              className={cn(
-                "size-3.5 shrink-0",
-                isBusy && "animate-spin",
-                isError && "text-destructive",
-              )}
-              aria-hidden="true"
-            />
-            {statusLabel}
-          </div>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={() => setIsConfirmOpen(true)}
+      <DropdownMenuSeparator />
+      <div className="flex items-center gap-2 px-2 py-1.5 text-xs font-medium text-muted-foreground">
+        <StatusIcon
+          className={cn(
+            "size-3.5 shrink-0",
+            isBusy && "animate-spin",
+            isError && "text-destructive",
+          )}
+          aria-hidden="true"
+        />
+        {statusLabel}
+      </div>
+      <DropdownMenuItem onClick={onClear} variant="destructive">
+        <Trash2 aria-hidden="true" />
+        Clear saved documents…
+      </DropdownMenuItem>
+    </>
+  );
+}
+
+export function ClearSessionDialog({
+  onConfirm,
+  onOpenChange,
+  open,
+}: {
+  onConfirm: () => void;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}) {
+  return (
+    <AlertDialog onOpenChange={onOpenChange} open={open}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Clear saved documents?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This removes every tab saved in this browser and starts a new, empty
+            session. Documents open right now will be closed. This can&rsquo;t
+            be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              onConfirm();
+              onOpenChange(false);
+            }}
             variant="destructive"
           >
-            <Trash2 aria-hidden="true" />
-            Clear saved documents
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-
-      <AlertDialog onOpenChange={setIsConfirmOpen} open={isConfirmOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Clear saved documents?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This removes every tab saved in this browser and starts a new,
-              empty session. Documents open right now will be closed. This
-              can&rsquo;t be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                onClearSession();
-                setIsConfirmOpen(false);
-              }}
-              variant="destructive"
-            >
-              Clear documents
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </>
+            Clear documents
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
