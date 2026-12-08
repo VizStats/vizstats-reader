@@ -6,6 +6,12 @@ import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from "@/components/ui/dropdown-menu";
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -29,7 +35,8 @@ const THEME_DETAILS: Record<
   system: { icon: Monitor, label: "System" },
 };
 
-export function ModeToggle({ className }: { className?: string }) {
+/** The chosen theme, read as "system" until the page has hydrated. */
+function useCurrentTheme() {
   const { setTheme, theme } = useTheme();
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -37,9 +44,40 @@ export function ModeToggle({ className }: { className?: string }) {
     () => false,
   );
   const currentTheme: Theme =
-    isHydrated && THEMES.includes(theme as Theme)
-      ? (theme as Theme)
-      : "system";
+    isHydrated && THEMES.includes(theme as Theme) ? (theme as Theme) : "system";
+
+  return { currentTheme, setTheme };
+}
+
+/** The theme as a choice of three, for a menu such as the account's. */
+export function ThemeMenuItems() {
+  const { currentTheme, setTheme } = useCurrentTheme();
+
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>Theme</DropdownMenuLabel>
+      <DropdownMenuRadioGroup onValueChange={setTheme} value={currentTheme}>
+        {THEMES.map((theme) => {
+          const { icon: Icon, label } = THEME_DETAILS[theme];
+
+          return (
+            <DropdownMenuRadioItem
+              closeOnClick={false}
+              key={theme}
+              value={theme}
+            >
+              <Icon aria-hidden="true" />
+              {label}
+            </DropdownMenuRadioItem>
+          );
+        })}
+      </DropdownMenuRadioGroup>
+    </DropdownMenuGroup>
+  );
+}
+
+export function ModeToggle({ className }: { className?: string }) {
+  const { currentTheme, setTheme } = useCurrentTheme();
   const currentIndex = THEMES.indexOf(currentTheme);
   const nextTheme = THEMES[(currentIndex + 1) % THEMES.length]!;
   const currentDetails = THEME_DETAILS[currentTheme];

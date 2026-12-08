@@ -6,6 +6,7 @@ import {
   useState,
   type ClipboardEvent,
   type CSSProperties,
+  type ReactNode,
 } from "react";
 import {
   BookOpen,
@@ -30,7 +31,7 @@ import {
 } from "@/components/markdown-reader/reader-view-controls";
 import { PhoneDock } from "@/components/markdown-reader/phone-dock";
 import { AccountButton } from "@/components/cloud/account-button";
-import { CloudLayer } from "@/components/cloud/cloud-layer";
+import { CloudLayer, useCloud } from "@/components/cloud/cloud-layer";
 import { CloudMenuItems } from "@/components/cloud/cloud-menu-items";
 import { ReaderStorageMenu } from "@/components/markdown-reader/reader-storage-menu";
 import { TextSizeControl } from "@/components/markdown-reader/text-size-control";
@@ -591,18 +592,20 @@ export function MarkdownReader() {
     </>
   ) : null;
   // Storage and theme live in the dock on every screen, leaving the tab strip
-  // to the tabs and Sign in. Nothing is saved, and nothing can be cleared,
-  // until a tab holds a document.
+  // to the tabs and Sign in; signed in, the theme moves to the account menu.
+  // Nothing is saved, and nothing can be cleared, until a tab holds a
+  // document.
+  const storageMenu = readerState.tabs.some((tab) => tab.file) ? (
+    <ReaderStorageMenu
+      className="size-8 rounded-full"
+      onClearSession={handleClearReaderSession}
+      status={persistenceStatus}
+    />
+  ) : null;
   const appControls = (
     <>
-      {readerState.tabs.some((tab) => tab.file) ? (
-        <ReaderStorageMenu
-          className="size-8 rounded-full"
-          onClearSession={handleClearReaderSession}
-          status={persistenceStatus}
-        />
-      ) : null}
-      <ModeToggle className="size-8 rounded-full" />
+      {storageMenu}
+      <DockThemeToggle />
     </>
   );
   const dock = isPhone ? (
@@ -648,10 +651,7 @@ export function MarkdownReader() {
           <div className="flex shrink-0 items-center gap-1">{appControls}</div>
         </div>
       ) : (
-        // With no document open the dock keeps only storage and theme.
-        <div className="overlay-surface pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
-          {appControls}
-        </div>
+        <EmptyDock storageMenu={storageMenu} />
       )}
     </div>
   );
@@ -811,6 +811,31 @@ export function MarkdownReader() {
         />
       </main>
     </CloudLayer>
+  );
+}
+
+// The dock's theme button, which gives way to the account menu's theme choice
+// once someone signs in.
+function DockThemeToggle() {
+  const cloud = useCloud();
+
+  return cloud?.isSignedIn ? null : (
+    <ModeToggle className="size-8 rounded-full" />
+  );
+}
+
+// With no document open the dock keeps only storage, with the theme beside
+// it when signed out. The theme never stands alone on the opening page.
+function EmptyDock({ storageMenu }: { storageMenu: ReactNode }) {
+  if (!storageMenu) {
+    return null;
+  }
+
+  return (
+    <div className="overlay-surface pointer-events-auto flex items-center gap-1 rounded-full p-1.5">
+      {storageMenu}
+      <DockThemeToggle />
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@
 import { Cloud, LogIn, LogOut } from "lucide-react";
 
 import { useCloud } from "@/components/cloud/cloud-layer";
+import { ThemeMenuItems } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -106,6 +107,9 @@ export function AccountButton({
           <Cloud aria-hidden="true" />
           Cloud documents…
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        {/* Signed in, the theme lives here rather than in the dock. */}
+        <ThemeMenuItems />
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={cloud.signOut}>
           <LogOut aria-hidden="true" />
