@@ -23,6 +23,7 @@ import {
   RemoveDocumentButton,
 } from "@/components/markdown-reader/reader-view-controls";
 import {
+  canEditInPreview,
   SingleReaderView,
   SplitReaderView,
 } from "@/components/markdown-reader/reader-views";
@@ -34,7 +35,6 @@ import { useReadAloudShortcuts } from "@/hooks/use-read-aloud-shortcuts";
 import { useReaderSession } from "@/hooks/use-reader-session";
 import { useReaderTabModel } from "@/hooks/use-reader-tab-model";
 import { toggleLineFlag } from "@/lib/fountain/flags";
-import { ACCEPTED_FILE_TYPES } from "@/lib/markdown/constants";
 import {
   createReaderTab,
   getReaderViewForValue,
@@ -553,7 +553,7 @@ export function MarkdownReader() {
             )}
           </TabsList>
 
-          {!splitTab && file.kind !== "pdf" && documentView === "preview" ? (
+          {!splitTab && canEditInPreview(file) && documentView === "preview" ? (
             <EditPreviewButton
               isEditing={editingTabIds.has(activeTab.id)}
               onEditingChange={(isEditing) =>
@@ -595,9 +595,7 @@ export function MarkdownReader() {
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[#58D1E2] bg-[#58D1E2]/12 px-10 py-8 text-center text-[#03444A] shadow-lg dark:text-[#58D1E2]">
             <Upload className="size-8" aria-hidden="true" />
-            <p className="text-base font-semibold">
-              Drop Markdown, Mermaid, Fountain, or PDF documents to open
-            </p>
+            <p className="text-base font-semibold">Drop files to open</p>
             <p className="text-sm text-muted-foreground">
               Each file opens in its own tab
             </p>
@@ -643,7 +641,6 @@ export function MarkdownReader() {
 
         <input
           ref={inputRef}
-          accept={ACCEPTED_FILE_TYPES}
           className="sr-only"
           disabled={Boolean(importProgress)}
           multiple

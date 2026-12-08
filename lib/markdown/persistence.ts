@@ -392,10 +392,10 @@ function normalizeLoadedFile(value: unknown): LoadedFile | null {
     };
   }
 
-  if (value.kind === "screenplay") {
+  if (value.kind === "screenplay" || value.kind === "text") {
     return {
       content: value.content,
-      kind: "screenplay",
+      kind: value.kind,
       lastModified,
       name: value.name,
       size,

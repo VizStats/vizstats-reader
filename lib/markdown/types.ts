@@ -75,10 +75,19 @@ export type LoadedScreenplayFile = LoadedFileBase & {
   source: "file";
 };
 
+// Any other text file: prose, data or code, shown by its name's format
+// (lib/text/format.ts). `content` is the decoded text with line endings
+// normalized to "\n".
+export type LoadedTextFile = LoadedFileBase & {
+  kind: "text";
+  source: "file";
+};
+
 export type LoadedFile =
   | LoadedMarkdownFile
   | LoadedPdfFile
-  | LoadedScreenplayFile;
+  | LoadedScreenplayFile
+  | LoadedTextFile;
 
 export type ReaderView = "original" | "preview" | "source";
 
@@ -115,6 +124,10 @@ export type ReaderState = {
 export type DocumentStats = {
   lines: number;
   readingMinutes: number;
+  // Text files only: characters, and a table's rows and columns.
+  characters?: number;
+  columns?: number;
+  rows?: number;
   // Screenplays only: printed pages and scene headings.
   pages?: number;
   scenes?: number;

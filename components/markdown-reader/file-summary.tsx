@@ -1,6 +1,8 @@
 "use client";
 
-import { Clapperboard, FileText, PanelLeftClose } from "lucide-react";
+import { PanelLeftClose } from "lucide-react";
+
+import { DocumentKindIcon } from "@/components/markdown-reader/document-kind-icon";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +13,7 @@ import {
 import { hasFinalDraftExtension } from "@/lib/fountain/fdx";
 import { formatBytes, formatDate } from "@/lib/markdown/document";
 import type { DocumentStats, LoadedFile } from "@/lib/markdown/types";
+import { getTextFormat } from "@/lib/text/format";
 
 export function FileSummary({
   file,
@@ -25,11 +28,7 @@ export function FileSummary({
     <div className="flex flex-col gap-3">
       <div className="flex min-w-0 items-center gap-3">
         <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary dark:bg-primary/25 dark:text-[#58D1E2]">
-          {file.kind === "screenplay" ? (
-            <Clapperboard className="size-5" aria-hidden="true" />
-          ) : (
-            <FileText className="size-5" aria-hidden="true" />
-          )}
+          <DocumentKindIcon className="size-5" file={file} />
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold" title={file.name}>
@@ -47,9 +46,11 @@ export function FileSummary({
                         file.pageCount === 1 ? "page" : "pages",
                         "· imported",
                       ].join(" ")
-                    : file.source === "paste"
-                      ? "pasted"
-                      : "edited"
+                    : file.kind === "text"
+                      ? `${getTextFormat(file.name).label} ·`
+                      : file.source === "paste"
+                        ? "pasted"
+                        : "edited"
                 }`}{" "}
             {formatDate(file.lastModified)}
           </p>
@@ -83,6 +84,24 @@ export function FileSummary({
             <Stat label="Scenes" value={(stats.scenes ?? 0).toLocaleString()} />
             <Stat label="Runtime" value={formatRuntime(stats.pages ?? 0)} />
           </>
+        ) : file.kind === "text" && stats.rows !== undefined ? (
+          <>
+            <Stat label="Rows" value={stats.rows.toLocaleString()} />
+            <Stat
+              label="Columns"
+              value={(stats.columns ?? 0).toLocaleString()}
+            />
+            <Stat label="Lines" value={stats.lines.toLocaleString()} />
+          </>
+        ) : file.kind === "text" && getTextFormat(file.name).kind === "code" ? (
+          <>
+            <Stat label="Lines" value={stats.lines.toLocaleString()} />
+            <Stat label="Words" value={stats.words.toLocaleString()} />
+            <Stat
+              label="Characters"
+              value={formatCount(stats.characters ?? 0)}
+            />
+          </>
         ) : (
           <>
             <Stat label="Words" value={stats.words.toLocaleString()} />
@@ -99,6 +118,14 @@ export function FileSummary({
       </dl>
     </div>
   );
+}
+
+// Large counts shorten so the tile keeps its three columns.
+function formatCount(count: number) {
+  return new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 1,
+    notation: count >= 100_000 ? "compact" : "standard",
+  }).format(count);
 }
 
 function formatRuntime(minutes: number) {

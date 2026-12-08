@@ -13,7 +13,6 @@ import {
   isMarkdownFile,
   isMermaidFile,
   isPdfFile,
-  isSupportedDocumentFile,
   normalizeDocumentName,
   normalizeMarkdownDocumentName,
   placeLoadedFileInReaderState,
@@ -165,10 +164,13 @@ describe("isMarkdownFile", () => {
     expect(isMarkdownFile(new File(["#"], "notes.mkd"))).toBe(true);
   });
 
-  it("accepts plain-text files and rejects everything else", () => {
+  it("accepts the Markdown MIME type and rejects everything else", () => {
+    expect(
+      isMarkdownFile(new File(["#"], "notes", { type: "text/markdown" })),
+    ).toBe(true);
     expect(
       isMarkdownFile(new File(["hi"], "readme.txt", { type: "text/plain" })),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       isMarkdownFile(new File([""], "photo.png", { type: "image/png" })),
     ).toBe(false);
@@ -177,12 +179,9 @@ describe("isMarkdownFile", () => {
 });
 
 describe("isMermaidFile", () => {
-  it("accepts Mermaid extensions regardless of case and opens them", () => {
+  it("accepts Mermaid extensions regardless of case", () => {
     expect(isMermaidFile(new File(["graph TD"], "flow.mmd"))).toBe(true);
     expect(isMermaidFile(new File(["graph TD"], "FLOW.MERMAID"))).toBe(true);
-    expect(isSupportedDocumentFile(new File(["graph TD"], "flow.mmd"))).toBe(
-      true,
-    );
   });
 
   it("rejects files that only mention mermaid", () => {
@@ -197,7 +196,6 @@ describe("PDF document detection", () => {
     expect(
       isPdfFile(new File([""], "report", { type: "application/pdf" })),
     ).toBe(true);
-    expect(isSupportedDocumentFile(new File([""], "report.pdf"))).toBe(true);
   });
 
   it("rejects non-PDF files", () => {
@@ -211,19 +209,17 @@ describe("Fountain document detection", () => {
 
     expect(isFountainFile(file)).toBe(true);
     expect(isFountainFile(new File([""], "pilot.SPMD"))).toBe(true);
-    expect(isSupportedDocumentFile(file)).toBe(true);
   });
 
   it("rejects other files", () => {
     expect(isFountainFile(new File([""], "pilot.md"))).toBe(false);
   });
 
-  it("opens Final Draft scripts as screenplays", () => {
+  it("recognises Final Draft scripts", () => {
     const file = new File([""], "Pilot.FDX", { type: "application/xml" });
 
     expect(isFinalDraftFile(file)).toBe(true);
     expect(isFountainFile(file)).toBe(false);
-    expect(isSupportedDocumentFile(file)).toBe(true);
   });
 });
 
@@ -340,6 +336,12 @@ describe("getDownloadFileName", () => {
     expect(getDownloadFileName('a/b\\c:d*e?f"g<h>i|j')).toBe("abcdefghij.md");
     expect(getDownloadFileName("///")).toBe("document.md");
   });
+
+  it("keeps a text file's own name", () => {
+    expect(getDownloadFileName("main.py", "text")).toBe("main.py");
+    expect(getDownloadFileName("Makefile", "text")).toBe("Makefile");
+    expect(getDownloadFileName("///", "text")).toBe("document.txt");
+  });
 });
 
 describe("normalizeMarkdownDocumentName", () => {
@@ -376,6 +378,8 @@ describe("normalizeDocumentName", () => {
   it("preserves the document kind when renaming", () => {
     expect(normalizeDocumentName("Notes", "markdown")).toBe("Notes.md");
     expect(normalizeDocumentName("Research", "pdf")).toBe("Research.pdf");
+    expect(normalizeDocumentName("notes", "text")).toBe("notes");
+    expect(normalizeDocumentName(" data.csv ", "text")).toBe("data.csv");
     expect(normalizeDocumentName("Research.PDF", "pdf")).toBe("Research.PDF");
     expect(normalizeDocumentName("Pilot", "screenplay")).toBe(
       "Pilot.fountain",

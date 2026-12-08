@@ -17,6 +17,7 @@ import { Outline } from "@/components/markdown-reader/outline";
 import { PdfOriginalView } from "@/components/markdown-reader/pdf-original-view";
 import { ResizablePage } from "@/components/markdown-reader/resizable-page";
 import { ScreenplayPreview } from "@/components/markdown-reader/screenplay-preview";
+import { TextPreview } from "@/components/markdown-reader/text-preview";
 import {
   EditPreviewButton,
   SourceView,
@@ -54,8 +55,8 @@ import { cn } from "@/lib/utils";
 type UpdateReaderTab = (tabId: string, updates: Partial<ReaderTab>) => void;
 
 // Text the reader sets itself lies on a sheet of paper on the canvas; a
-// screenplay draws its own pages. A Markdown page's width is the reader's to
-// choose (ResizablePage); a screenplay's and a PDF's stay fixed.
+// screenplay draws its own pages. A Markdown or text page's width is the
+// reader's to choose (ResizablePage); a screenplay's and a PDF's stay fixed.
 function getPageColumnClass(file: LoadedFile) {
   return file.kind === "screenplay"
     ? "mx-auto max-w-4xl"
@@ -81,7 +82,7 @@ function PaperSheet({
     </div>
   );
 
-  return file.kind === "markdown" ? (
+  return file.kind === "markdown" || file.kind === "text" ? (
     <ResizablePage>{sheet}</ResizablePage>
   ) : (
     sheet
@@ -139,10 +140,13 @@ export function SingleReaderView({
               />
             </div>
 
-            <Outline
-              activeHeadingId={activeModel.outlineActiveHeadingId}
-              headings={activeModel.headings}
-            />
+            {/* A text file has no headings to outline. */}
+            {file.kind === "text" ? null : (
+              <Outline
+                activeHeadingId={activeModel.outlineActiveHeadingId}
+                headings={activeModel.headings}
+              />
+            )}
           </aside>
         ) : (
           <aside className="hidden w-12 shrink-0 justify-center py-3 lg:flex">
@@ -251,6 +255,7 @@ export function SingleReaderView({
               content={file.content}
               label={getSourceLabel(file)}
               onChange={(content) => onSourceChange(activeTab.id, content)}
+              resizable={file.kind !== "screenplay"}
             />
           </TabsContent>
         ) : null}
@@ -438,7 +443,7 @@ function SplitReaderPane({
               )}
             </TabsList>
 
-            {tab.view === "preview" && file.kind !== "pdf" ? (
+            {tab.view === "preview" && canEditInPreview(file) ? (
               <EditPreviewButton
                 compact
                 isEditing={isEditing}
@@ -527,6 +532,7 @@ function SplitReaderPane({
             content={file.content}
             label={getSourceLabel(file)}
             onChange={(content) => onSourceChange(tab.id, content)}
+            resizable={file.kind !== "screenplay"}
           />
         </TabsContent>
       ) : null}
@@ -563,6 +569,18 @@ function DocumentPreview({
   onActiveHeadingChange: (headingId: string) => void;
   onChange: (content: string) => void;
 }) {
+  if (file.kind === "text") {
+    return (
+      <TextPreview
+        activeSentence={activeSentence}
+        activeSourceLine={activeSourceLine}
+        content={file.content}
+        name={file.name}
+        onActiveHeadingChange={onActiveHeadingChange}
+      />
+    );
+  }
+
   if (file.kind === "screenplay") {
     return (
       <ScreenplayPreview
@@ -631,5 +649,13 @@ function ScreenplayEditor({
 function getSourceLabel(file: LoadedFile) {
   return file.kind === "screenplay"
     ? "Editable Fountain screenplay"
-    : "Editable markdown source";
+    : file.kind === "text"
+      ? `Editable text of ${file.name}`
+      : "Editable markdown source";
+}
+
+// Markdown and screenplays edit in place; a text file edits in Source, where
+// its lines are the whole of it.
+export function canEditInPreview(file: LoadedFile) {
+  return file.kind === "markdown" || file.kind === "screenplay";
 }

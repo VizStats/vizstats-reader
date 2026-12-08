@@ -3,9 +3,14 @@
 import { ClipboardPaste, Upload } from "lucide-react";
 import type { ClipboardEvent } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  MAX_MARKDOWN_FILE_SIZE,
+  MAX_PDF_FILE_SIZE,
+} from "@/lib/markdown/constants";
 import { cn } from "@/lib/utils";
+
+const MEGABYTE = 1024 * 1024;
 
 type DropZoneProps = {
   isDragging: boolean;
@@ -39,11 +44,10 @@ function UploadDropZone({
           <Upload className="size-6" aria-hidden="true" />
         </span>
         <h2 className="mt-5 text-xl font-semibold tracking-tight">
-          Open a document
+          Open any text file
         </h2>
         <p className="mt-2 max-w-md text-sm text-muted-foreground">
-          Drop a Markdown, Mermaid, Fountain, or PDF document anywhere in this panel,
-          choose a file, or paste copied Markdown text.
+          Code, notes, data, Markdown, screenplays and PDFs. Drop them here.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -67,20 +71,9 @@ function UploadDropZone({
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
-          Files and pasted text stay in your browser. Nothing is uploaded.
+          Stays in your browser · up to {MAX_MARKDOWN_FILE_SIZE / MEGABYTE} MB,{" "}
+          PDFs {MAX_PDF_FILE_SIZE / MEGABYTE} MB
         </p>
-
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5">
-          {[".md", ".mmd", ".fountain", ".fdx", ".pdf", "PDFs up to 25 MB", "Local only"].map((label) => (
-            <Badge
-              className="rounded-full border-transparent bg-muted text-muted-foreground"
-              key={label}
-              variant="secondary"
-            >
-              {label}
-            </Badge>
-          ))}
-        </div>
       </div>
     </div>
   );

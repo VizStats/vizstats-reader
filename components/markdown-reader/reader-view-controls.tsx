@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ResizablePage } from "@/components/markdown-reader/resizable-page";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { rememberReadableSelection } from "@/lib/markdown/speech";
 import type { LoadedFile } from "@/lib/markdown/types";
+import { cn } from "@/lib/utils";
 
 export function EditPreviewButton({
   compact = false,
@@ -121,7 +123,9 @@ export function DocumentActionsMenu({
       ? "Export text as .md"
       : kind === "screenplay"
         ? "Download .fountain"
-        : "Download .md";
+        : kind === "text"
+          ? "Download file"
+          : "Download .md";
 
   return (
     <DropdownMenu>
@@ -184,35 +188,48 @@ export function SourceView({
   content,
   label = "Editable markdown source",
   onChange,
+  resizable = false,
 }: {
   content: string;
   label?: string;
   onChange: (content: string) => void;
+  // Markdown and text sources share their page's width, set by its edges;
+  // a screenplay's source keeps the fixed width its pages do.
+  resizable?: boolean;
 }) {
+  const sheet = (
+    <div
+      className={cn(
+        "h-full overflow-hidden rounded-t-3xl bg-paper shadow-paper",
+        !resizable && "mx-auto max-w-4xl",
+      )}
+    >
+      <textarea
+        aria-label={label}
+        className="h-full min-h-full w-full resize-none overflow-auto bg-transparent px-5 pt-6 pb-36 font-mono text-xs leading-relaxed text-foreground caret-[#03444A] outline-none selection:bg-[#58D1E2]/30 placeholder:text-muted-foreground dark:caret-[#58D1E2] sm:px-10 sm:pt-10 sm:pb-28"
+        data-readable-root="source"
+        onChange={(event) => onChange(event.currentTarget.value)}
+        onSelect={(event) => {
+          const textarea = event.currentTarget;
+
+          rememberReadableSelection(
+            textarea.value.slice(
+              textarea.selectionStart,
+              textarea.selectionEnd,
+            ),
+          );
+        }}
+        spellCheck={false}
+        value={content}
+      />
+    </div>
+  );
+
   return (
     // The source lies on paper too, running off the canvas's foot so it
     // scrolls under the dock.
     <div className="h-full px-3 pt-3 sm:px-6 sm:pt-6">
-      <div className="mx-auto h-full max-w-4xl overflow-hidden rounded-t-3xl bg-paper shadow-paper">
-        <textarea
-          aria-label={label}
-          className="h-full min-h-full w-full resize-none overflow-auto bg-transparent px-5 pt-6 pb-36 font-mono text-xs leading-relaxed text-foreground caret-[#03444A] outline-none selection:bg-[#58D1E2]/30 placeholder:text-muted-foreground dark:caret-[#58D1E2] sm:px-10 sm:pt-10 sm:pb-28"
-          data-readable-root="source"
-          onChange={(event) => onChange(event.currentTarget.value)}
-          onSelect={(event) => {
-            const textarea = event.currentTarget;
-
-            rememberReadableSelection(
-              textarea.value.slice(
-                textarea.selectionStart,
-                textarea.selectionEnd,
-              ),
-            );
-          }}
-          spellCheck={false}
-          value={content}
-        />
-      </div>
+      {resizable ? <ResizablePage fillHeight>{sheet}</ResizablePage> : sheet}
     </div>
   );
 }

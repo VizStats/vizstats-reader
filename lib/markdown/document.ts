@@ -17,11 +17,9 @@ export function isMarkdownFile(file: File) {
     normalizedName.endsWith(".mdown") ||
     normalizedName.endsWith(".mkd");
 
-  return (
-    hasMarkdownExtension ||
-    file.type === "text/markdown" ||
-    file.type === "text/plain"
-  );
+  // Plain text is not Markdown: a .txt file keeps its line breaks and opens
+  // as text.
+  return hasMarkdownExtension || file.type === "text/markdown";
 }
 
 export function isMermaidFile(file: File) {
@@ -43,18 +41,8 @@ export function isPdfFile(file: File) {
   );
 }
 
-export function isSupportedDocumentFile(file: File) {
-  return (
-    isMarkdownFile(file) ||
-    isMermaidFile(file) ||
-    isFountainFile(file) ||
-    isFinalDraftFile(file) ||
-    isPdfFile(file)
-  );
-}
-
-// PDFs pair the reader with their original pages; Markdown and screenplays
-// pair it with their editable source.
+// PDFs pair the reader with their original pages; every text document pairs
+// it with its editable source.
 export function getReaderViewForValue(
   value: unknown,
   file: LoadedFile | null,
@@ -244,19 +232,30 @@ export function normalizeDocumentName(
       : `${safeName}.fountain`;
   }
 
+  // A text file's name is all the reader goes by to show it, so any name
+  // stands: renaming notes.txt to notes.py shows it as Python.
+  if (kind === "text") {
+    return safeName;
+  }
+
   return safeName.toLowerCase().endsWith(".pdf")
     ? safeName
     : `${safeName}.pdf`;
 }
 
-// Turns a document name into a safe filename for downloading. Screenplays
-// download as the Fountain text they hold, Final Draft scripts included. Everything else guarantees a
-// markdown extension so the saved file opens as markdown: PDF and Mermaid
-// documents hold converted Markdown, so their source extension is dropped.
+// Turns a document name into a safe filename for downloading. Text files keep
+// their name. Screenplays download as the Fountain text they hold, Final Draft
+// scripts included. Everything else guarantees a markdown extension so the
+// saved file opens as markdown: PDF and Mermaid documents hold converted
+// Markdown, so their source extension is dropped.
 export function getDownloadFileName(
   name: string,
   kind: LoadedFile["kind"] = "markdown",
 ) {
+  if (kind === "text") {
+    return normalizeDocumentName(name, "text") ?? "document.txt";
+  }
+
   if (kind === "screenplay") {
     return (
       normalizeDocumentName(name.replace(/\.fdx$/i, ""), "screenplay") ??

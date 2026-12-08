@@ -16,8 +16,8 @@ import {
   isFinalDraftFile,
   isFountainFile,
   isMermaidFile,
+  isMarkdownFile,
   isPdfFile,
-  isSupportedDocumentFile,
   placeLoadedFileInReaderState,
 } from "@/lib/markdown/document";
 import { toMermaidMarkdown } from "@/lib/markdown/mermaid";
@@ -27,6 +27,7 @@ import type {
   ReaderTab,
 } from "@/lib/markdown/types";
 import { importPdfFile, PdfImportError } from "@/lib/pdf/import-pdf";
+import { decodeText } from "@/lib/text/decode";
 
 type CommitOptions = {
   persistImmediately?: boolean;
@@ -46,6 +47,7 @@ type FileOpenResult =
       status:
         | "cancelled"
         | "no-text"
+        | "not-text"
         | "password-protected"
         | "too-large"
         | "unreadable";
@@ -92,32 +94,11 @@ export function useMarkdownFiles({
       return;
     }
 
-    const supportedFiles = fileList.filter(isSupportedDocumentFile);
-    const unsupported = fileList.length - supportedFiles.length;
-    const overCap = Math.max(0, supportedFiles.length - MAX_OPEN_FILES);
-    const candidates = supportedFiles.slice(0, MAX_OPEN_FILES);
+    // Any file may be text, whatever its name, so every file is read and
+    // its bytes decide.
+    const overCap = Math.max(0, fileList.length - MAX_OPEN_FILES);
+    const candidates = fileList.slice(0, MAX_OPEN_FILES);
     const isSingleSelection = fileList.length === 1;
-
-    if (candidates.length === 0) {
-      if (isSingleSelection) {
-        updateTab(activeTab.id, {
-          error:
-            "Choose a Markdown, Mermaid, Fountain, Final Draft, or PDF document.",
-        });
-      } else {
-        notifySkipped({
-          noText: 0,
-          overCap,
-          passwordProtected: 0,
-          tooLarge: 0,
-          unreadable: 0,
-          unsupported,
-        });
-      }
-
-      clearFileInput();
-      return;
-    }
 
     const controller = new AbortController();
     const results: FileOpenResult[] = [];
@@ -162,7 +143,13 @@ export function useMarkdownFiles({
             continue;
           }
 
-          const text = await file.text();
+          const text = decodeText(new Uint8Array(await file.arrayBuffer()));
+
+          if (text === null) {
+            results.push({ status: "not-text" });
+            continue;
+          }
+
           const fileDetails = {
             lastModified: file.lastModified,
             name: file.name,
@@ -188,11 +175,21 @@ export function useMarkdownFiles({
           results.push({
             loaded: isFountainFile(file)
               ? { ...fileDetails, content: text, kind: "screenplay" }
-              : {
-                  ...fileDetails,
-                  content: isMermaidFile(file) ? toMermaidMarkdown(text) : text,
-                  kind: "markdown",
-                },
+              : isMermaidFile(file)
+                ? {
+                    ...fileDetails,
+                    content: toMermaidMarkdown(text),
+                    kind: "markdown",
+                  }
+                : isMarkdownFile(file)
+                  ? { ...fileDetails, content: text, kind: "markdown" }
+                  : // Line endings were normalized, so the size is the text's.
+                    {
+                      ...fileDetails,
+                      content: text,
+                      kind: "text",
+                      size: new Blob([text]).size,
+                    },
             status: "ok",
           });
         } catch (error) {
@@ -222,6 +219,7 @@ export function useMarkdownFiles({
     const tooLarge = results.filter((r) => r.status === "too-large").length;
     const unreadable = results.filter((r) => r.status === "unreadable").length;
     const noText = results.filter((r) => r.status === "no-text").length;
+    const notText = results.filter((r) => r.status === "not-text").length;
     const passwordProtected = results.filter(
       (r) => r.status === "password-protected",
     ).length;
@@ -238,8 +236,8 @@ export function useMarkdownFiles({
           overCap,
           passwordProtected,
           tooLarge,
+          notText,
           unreadable,
-          unsupported,
         });
       }
 
@@ -297,8 +295,8 @@ export function useMarkdownFiles({
       overCap,
       passwordProtected,
       tooLarge,
+      notText,
       unreadable,
-      unsupported,
     });
 
     if (cancelled) {
@@ -360,7 +358,7 @@ export function useMarkdownFiles({
 
     const blob = new Blob([file.content], {
       type:
-        file.kind === "screenplay"
+        file.kind === "screenplay" || file.kind === "text"
           ? "text/plain;charset=utf-8"
           : "text/markdown;charset=utf-8",
     });
@@ -443,11 +441,11 @@ function notifySkipped(counts: {
   overCap: number;
   passwordProtected: number;
   tooLarge: number;
+  notText: number;
   unreadable: number;
-  unsupported: number;
 }) {
   const skipped =
-    counts.unsupported +
+    counts.notText +
     counts.tooLarge +
     counts.unreadable +
     counts.noText +
@@ -459,7 +457,7 @@ function notifySkipped(counts: {
   }
 
   const description = [
-    counts.unsupported > 0 && `${counts.unsupported} unsupported`,
+    counts.notText > 0 && `${counts.notText} not text`,
     counts.tooLarge > 0 && `${counts.tooLarge} over the size limit`,
     counts.unreadable > 0 && `${counts.unreadable} unreadable`,
     counts.noText > 0 && `${counts.noText} without extractable text`,
@@ -487,7 +485,11 @@ function getSingleFileError(
 
     return file && (isFountainFile(file) || isFinalDraftFile(file))
       ? "This screenplay is larger than 5 MB. Try a smaller file."
-      : "This file is larger than 5 MB. Try a smaller Markdown file.";
+      : "This file is larger than 5 MB. Try a smaller file.";
+  }
+
+  if (status === "not-text") {
+    return `${file?.name ?? "This file"} is not a text file. The Reader opens text of any kind, and PDFs.`;
   }
 
   if (status === "no-text") {

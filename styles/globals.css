@@ -557,6 +557,64 @@
     color: color-mix(in oklch, var(--foreground), var(--muted-foreground) 18%);
   }
 
+  /* A data file's table: headers on one line, long cells wrap in a column
+     of their own width rather than stretching the page. */
+  .markdown-preview .text-table th {
+    white-space: nowrap;
+  }
+
+  .markdown-preview .text-table td {
+    max-width: 28rem;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  /* Code, data and logs: the file's own lines, numbered in a gutter that
+     grows with the line count. Each line is a block, so a wrapped line keeps
+     its number at its first row. */
+  .code-text {
+    --gutter: 2ch;
+    color: var(--foreground);
+    counter-reset: code-line;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    tab-size: 4;
+  }
+
+  .code-text .code-line {
+    counter-increment: code-line;
+    display: block;
+    min-height: 1lh;
+    padding-left: calc(var(--gutter) + 1.5rem);
+    position: relative;
+    white-space: pre;
+  }
+
+  .code-text-wrap .code-line {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .code-text .code-line::before {
+    color: color-mix(in oklch, var(--muted-foreground), transparent 35%);
+    content: counter(code-line);
+    left: 0;
+    position: absolute;
+    text-align: right;
+    user-select: none;
+    width: var(--gutter);
+  }
+
+  .code-text .code-token {
+    color: var(--shiki-light);
+  }
+
+  .dark .code-text .code-token {
+    color: var(--shiki-dark);
+  }
+
   .markdown-preview section[data-footnotes] {
     border-top: 1px solid var(--border);
     color: var(--muted-foreground);

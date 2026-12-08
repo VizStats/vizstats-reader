@@ -9,16 +9,14 @@ import {
 } from "react";
 import {
   AlertCircle,
-  Clapperboard,
   FileInput,
-  FileSearch,
-  FileText,
   FolderPlus,
   PencilLine,
   Ungroup,
   X,
 } from "lucide-react";
 
+import { DocumentKindIcon } from "@/components/markdown-reader/document-kind-icon";
 import { Button } from "@/components/ui/button";
 import {
   ContextMenu,
@@ -137,35 +135,15 @@ export function ReaderTabTrigger({
       className="size-3.5 shrink-0 text-destructive"
       aria-hidden="true"
     />
-  ) : tab.file?.kind === "screenplay" ? (
-    <Clapperboard
-      className={cn(
-        "size-3.5 shrink-0",
-        isActive
-          ? "text-[#03444A] dark:text-[#58D1E2]"
-          : "text-muted-foreground",
-      )}
-      aria-hidden="true"
-    />
-  ) : tab.file?.kind === "pdf" ? (
-    <FileSearch
-      className={cn(
-        "size-3.5 shrink-0",
-        isActive
-          ? "text-[#03444A] dark:text-[#58D1E2]"
-          : "text-muted-foreground",
-      )}
-      aria-hidden="true"
-    />
   ) : (
-    <FileText
+    <DocumentKindIcon
       className={cn(
         "size-3.5 shrink-0",
         isActive
           ? "text-[#03444A] dark:text-[#58D1E2]"
           : "text-muted-foreground",
       )}
-      aria-hidden="true"
+      file={tab.file}
     />
   );
 

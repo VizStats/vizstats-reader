@@ -19,6 +19,9 @@ import {
   type SpeechSection,
 } from "@/lib/markdown/speech";
 import { getDocumentStats } from "@/lib/markdown/stats";
+import { parseDelimited } from "@/lib/text/delimited";
+import { getTextFormat } from "@/lib/text/format";
+import { getProseBlocks } from "@/lib/text/prose";
 import type {
   DocumentStats,
   HeadingBlock,
@@ -54,7 +57,14 @@ export function useReaderTabModel(
   tableRead = false,
 ): ReaderTabModel {
   const content = tab?.file?.content ?? "";
-  const isScreenplay = tab?.file?.kind === "screenplay";
+  const kind = tab?.file?.kind;
+  const isScreenplay = kind === "screenplay";
+  // A text file's format follows its name, so a rename can change it.
+  const name = tab?.file?.name ?? "";
+  const textFormat = useMemo(
+    () => (kind === "text" ? getTextFormat(name) : null),
+    [kind, name],
+  );
   const activeHeadingId = tab?.activeHeadingId ?? null;
   // Screenplays map onto the same block model: headings drive the outline and
   // spoken blocks drive read-aloud, so both features work unchanged.
@@ -77,6 +87,30 @@ export function useReaderTabModel(
       };
     }
 
+    if (textFormat) {
+      // Plain text is read aloud paragraph by paragraph; code and data are
+      // shown, not spoken, and have no outline.
+      const stats = getDocumentStats(content);
+      const blocks = textFormat.kind === "prose" ? getProseBlocks(content) : [];
+      const table =
+        textFormat.kind === "table"
+          ? parseDelimited(content, textFormat.delimiter)
+          : null;
+
+      return {
+        blocks,
+        castGenders: NO_GENDERS,
+        flagLines: null,
+        headings: [],
+        stats: {
+          ...stats,
+          characters: content.length,
+          columns: table?.columns,
+          rows: table ? Math.max(0, table.rows.length - 1) : undefined,
+        },
+      };
+    }
+
     const blocks = parseMarkdown(content);
 
     return {
@@ -86,7 +120,7 @@ export function useReaderTabModel(
       headings: blocks.filter((block) => block.type === "heading"),
       stats: getDocumentStats(content),
     };
-  }, [content, isScreenplay, tableRead]);
+  }, [content, isScreenplay, tableRead, textFormat]);
   const {
     chunkBreaks: readAloudBreaks,
     chunkLines: readAloudChunkLines,

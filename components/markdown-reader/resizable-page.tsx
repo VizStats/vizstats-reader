@@ -24,10 +24,18 @@ type Edge = "left" | "right";
 
 const EDGE_HINT = "Drag to change the page width. Double-click to reset.";
 
-// A Markdown page the reader can widen or narrow by either edge. The page
-// stays centred, so both edges move together. Screenplays and PDFs keep fixed
-// pages and never use this.
-export function ResizablePage({ children }: { children: ReactNode }) {
+// A Markdown or text page the reader can widen or narrow by either edge, in
+// Preview and in Source alike. The page stays centred, so both edges move
+// together. Screenplays and PDFs keep fixed pages and never use this.
+export function ResizablePage({
+  children,
+  fillHeight = false,
+}: {
+  children: ReactNode;
+  // A page as tall as its view that scrolls inside itself (Source), rather
+  // than one that scrolls with the view (Preview).
+  fillHeight?: boolean;
+}) {
   const [width, setWidth] = usePageWidth();
   const pageRef = useRef<HTMLDivElement>(null);
   const [draggingEdge, setDraggingEdge] = useState<Edge | null>(null);
@@ -145,7 +153,10 @@ export function ResizablePage({ children }: { children: ReactNode }) {
   return (
     <div
       ref={pageRef}
-      className="group/page relative mx-auto w-full"
+      className={cn(
+        "group/page relative mx-auto w-full",
+        fillHeight && "h-full",
+      )}
       style={{ maxWidth: width }}
     >
       {children}
@@ -173,11 +184,13 @@ export function ResizablePage({ children }: { children: ReactNode }) {
           title={EDGE_HINT}
         >
           {/* The grip stays level with the middle of the window while the
-              page scrolls. */}
+              page scrolls; a page that fills the view holds it at its own
+              middle. */}
           <span
             aria-hidden="true"
             className={cn(
-              "sticky top-1/2 mx-auto block h-14 w-1.5 -translate-y-1/2 rounded-full bg-foreground/15 opacity-0 transition-[opacity,background-color] group-hover/page:opacity-100 group-hover/edge:bg-foreground/40 group-focus-visible/edge:bg-primary group-focus-visible/edge:opacity-100",
+              fillHeight ? "relative" : "sticky",
+              "top-1/2 mx-auto block h-14 w-1.5 -translate-y-1/2 rounded-full bg-foreground/15 opacity-0 transition-[opacity,background-color] group-hover/page:opacity-100 group-hover/edge:bg-foreground/40 group-focus-visible/edge:bg-primary group-focus-visible/edge:opacity-100",
               draggingEdge === edge && "bg-primary opacity-100",
             )}
           />
