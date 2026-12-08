@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { MDXEditorMethods } from "@mdxeditor/editor";
-import { TriangleAlert } from "lucide-react";
+import { LoaderCircle, TriangleAlert } from "lucide-react";
 
 import { MarkdownPreview } from "@/components/markdown-reader/markdown-preview";
-import { RichMarkdownEditor } from "@/components/markdown-reader/rich-markdown-editor";
+import {
+  preloadRichMarkdownEditor,
+  RichMarkdownEditor,
+} from "@/components/markdown-reader/rich-markdown-editor";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export function EditableMarkdownPreview({
@@ -36,15 +39,43 @@ export function EditableMarkdownPreview({
     }
   }, [content, isEditing]);
 
+  // Fetch the editor's code once the reader is idle, so the first switch to
+  // it is quick. A failed fetch is ignored here: it's tried again on the
+  // switch itself.
+  useEffect(() => {
+    if (isEditing) {
+      return;
+    }
+
+    const preload = () => void preloadRichMarkdownEditor().catch(() => {});
+
+    // Safari has no requestIdleCallback; a short delay stands in for it.
+    const onIdle = window.requestIdleCallback as
+      | typeof window.requestIdleCallback
+      | undefined;
+
+    if (onIdle) {
+      const handle = window.requestIdleCallback(preload, { timeout: 4000 });
+
+      return () => window.cancelIdleCallback(handle);
+    }
+
+    const handle = window.setTimeout(preload, 1500);
+
+    return () => window.clearTimeout(handle);
+  }, [isEditing]);
+
+  const preview = (
+    <MarkdownPreview
+      activeSentence={activeSentence}
+      activeSourceLine={activeSourceLine}
+      content={content}
+      onActiveHeadingChange={onActiveHeadingChange}
+    />
+  );
+
   if (!isEditing) {
-    return (
-      <MarkdownPreview
-        activeSentence={activeSentence}
-        activeSourceLine={activeSourceLine}
-        content={content}
-        onActiveHeadingChange={onActiveHeadingChange}
-      />
-    );
+    return preview;
   }
 
   return (
@@ -62,6 +93,24 @@ export function EditableMarkdownPreview({
 
       {!editorError ? (
         <RichMarkdownEditor
+          // Until the editor arrives, the document stays as it was.
+          fallback={
+            <div aria-busy="true">
+              {/* Holds the toolbar's place, so the toolbar arrives where
+                  this note was. */}
+              <div
+                className="reader-editor-opening sticky top-0 z-20 mb-4 flex items-center gap-2 px-3 text-sm text-muted-foreground"
+                role="status"
+              >
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-4 animate-spin"
+                />
+                Opening the editor…
+              </div>
+              {preview}
+            </div>
+          }
           markdown={content}
           onChange={(markdown, initialMarkdownNormalize) => {
             if (!initialMarkdownNormalize) {
