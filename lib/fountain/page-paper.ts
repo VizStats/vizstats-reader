@@ -5,11 +5,11 @@ export const PAGE_PAPER_STORAGE_KEY = "markdown-reader:screenplay-paper";
 
 export type ScreenplayPagePaper = "theme" | "white";
 
-export const DEFAULT_PAGE_PAPER: ScreenplayPagePaper = "theme";
+export const DEFAULT_PAGE_PAPER: ScreenplayPagePaper = "white";
 
-/** Reads a stored choice, falling back to pages that follow the theme. */
+/** Reads a stored choice, falling back to white pages. */
 export function parseStoredPagePaper(
   value: null | string,
 ): ScreenplayPagePaper {
-  return value === "white" ? "white" : DEFAULT_PAGE_PAPER;
+  return value === "theme" ? "theme" : DEFAULT_PAGE_PAPER;
 }
