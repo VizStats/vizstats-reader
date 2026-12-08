@@ -198,7 +198,7 @@ export function SingleReaderView({
                 className={cn(
                   file
                     ? cn(
-                        "w-full px-3 pt-3 pb-36 sm:px-6 sm:pt-6 sm:pb-28",
+                        "w-full px-3 pt-3 pb-24 sm:px-6 sm:pt-6 sm:pb-28",
                         getPageColumnClass(file),
                       )
                     : "flex min-h-full w-full items-center justify-center p-4 sm:p-6",

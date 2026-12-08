@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertCircle,
-  HardDrive,
-  LoaderCircle,
-  Trash2,
-} from "lucide-react";
+import { AlertCircle, HardDrive, LoaderCircle, Trash2 } from "lucide-react";
 
 import {
   AlertDialog,
@@ -30,9 +25,11 @@ import type { ReaderPersistenceStatus } from "@/hooks/use-reader-session";
 import { cn } from "@/lib/utils";
 
 export function ReaderStorageMenu({
+  className = "mb-0.5 size-9",
   onClearSession,
   status,
 }: {
+  className?: string;
   onClearSession: () => void;
   status: ReaderPersistenceStatus;
 }) {
@@ -65,7 +62,8 @@ export function ReaderStorageMenu({
             <Button
               aria-label={statusLabel}
               className={cn(
-                "mb-0.5 size-9 shrink-0",
+                "shrink-0",
+                className,
                 isError ? "text-destructive" : "text-muted-foreground",
               )}
               size="icon"

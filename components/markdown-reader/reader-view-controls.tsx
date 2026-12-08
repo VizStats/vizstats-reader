@@ -206,7 +206,7 @@ export function SourceView({
     >
       <textarea
         aria-label={label}
-        className="h-full min-h-full w-full resize-none overflow-auto bg-transparent px-5 pt-6 pb-36 font-mono text-xs leading-relaxed text-foreground caret-[#03444A] outline-none selection:bg-[#58D1E2]/30 placeholder:text-muted-foreground dark:caret-[#58D1E2] sm:px-10 sm:pt-10 sm:pb-28"
+        className="h-full min-h-full w-full resize-none overflow-auto bg-transparent px-5 pt-6 pb-24 font-mono text-[length:calc(0.75rem*var(--reader-text-scale,1))] leading-relaxed text-foreground caret-[#03444A] outline-none selection:bg-[#58D1E2]/30 placeholder:text-muted-foreground dark:caret-[#58D1E2] sm:px-10 sm:pt-10 sm:pb-28"
         data-readable-root="source"
         onChange={(event) => onChange(event.currentTarget.value)}
         onSelect={(event) => {

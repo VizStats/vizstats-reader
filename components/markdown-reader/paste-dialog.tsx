@@ -121,7 +121,7 @@ export function PasteMarkdownDialog({
             aria-invalid={isTooLarge}
             aria-label="Markdown to import"
             autoFocus
-            className="max-h-[45vh] min-h-44 resize-none font-mono text-xs leading-relaxed scrollbar-thin scrollbar-track-transparent scrollbar-thumb-muted-foreground/30 scrollbar-hover:scrollbar-thumb-muted-foreground/50"
+            className="max-h-[45vh] min-h-44 resize-none font-mono text-xs leading-relaxed"
             onChange={(event) => setValue(event.currentTarget.value)}
             placeholder={"# Title\n\nPaste your markdown here…"}
             ref={textareaRef}

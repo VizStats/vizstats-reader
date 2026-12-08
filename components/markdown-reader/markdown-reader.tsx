@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useMemo, useState, type ClipboardEvent } from "react";
+import {
+  useCallback,
+  useMemo,
+  useState,
+  type ClipboardEvent,
+  type CSSProperties,
+} from "react";
 import {
   BookOpen,
   Braces,
@@ -22,6 +28,10 @@ import {
   EditPreviewButton,
   RemoveDocumentButton,
 } from "@/components/markdown-reader/reader-view-controls";
+import { PhoneDock } from "@/components/markdown-reader/phone-dock";
+import { ReaderStorageMenu } from "@/components/markdown-reader/reader-storage-menu";
+import { TextSizeControl } from "@/components/markdown-reader/text-size-control";
+import { ModeToggle } from "@/components/mode-toggle";
 import {
   canEditInPreview,
   SingleReaderView,
@@ -29,11 +39,13 @@ import {
 } from "@/components/markdown-reader/reader-views";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useIsPhone } from "@/hooks/use-is-phone";
 import { useMarkdownFiles } from "@/hooks/use-markdown-files";
 import { useReadAloud, type ReadAloudScript } from "@/hooks/use-read-aloud";
 import { useReadAloudShortcuts } from "@/hooks/use-read-aloud-shortcuts";
 import { useReaderSession } from "@/hooks/use-reader-session";
 import { useReaderTabModel } from "@/hooks/use-reader-tab-model";
+import { useTextSize } from "@/hooks/use-text-size";
 import { toggleLineFlag } from "@/lib/fountain/flags";
 import {
   createReaderTab,
@@ -53,10 +65,13 @@ import type { ReaderTabGroup } from "@/lib/markdown/types";
 import { cn } from "@/lib/utils";
 
 // The view switch in the dock: one soft track, the chosen item lifted.
+// On a phone the dock's controls step down a size, so the two pills take
+// less of the page they float over.
 const DOCK_SEGMENTS =
-  "h-8 shrink-0 rounded-full bg-muted p-[3px] group-data-horizontal/tabs:h-8";
+  "h-7 shrink-0 rounded-full bg-muted p-[3px] group-data-horizontal/tabs:h-7 sm:h-8 sm:group-data-horizontal/tabs:h-8";
+const DOCK_BUTTONS = "max-sm:[&_[data-slot=button]]:size-7";
 const DOCK_SEGMENT =
-  "h-full rounded-full px-2.5 data-active:shadow-sm dark:data-active:border-transparent dark:data-active:bg-accent";
+  "h-full rounded-full px-2 sm:px-2.5 data-active:shadow-sm dark:data-active:border-transparent dark:data-active:bg-accent";
 
 export function MarkdownReader() {
   const [isPasteDialogOpen, setIsPasteDialogOpen] = useState(false);
@@ -135,6 +150,8 @@ export function MarkdownReader() {
   // Lifted here (instead of inside the toolbar) so playback survives tab
   // switches — MarkdownReader stays mounted while the toolbar remounts per tab.
   const reader = useReadAloud();
+  const isPhone = useIsPhone();
+  const [textSize] = useTextSize();
   const activeModel = useReaderTabModel(activeTab, reader.tableRead);
   // A screenplay's speakers and cast, for the table read.
   const activeFile = activeTab.file;
@@ -466,121 +483,151 @@ export function MarkdownReader() {
 
   // Every control of an open document floats in one pill at the foot of the
   // canvas, as in Studio's Drive reader: read aloud first, then the view and
-  // the document's actions. On a phone read aloud takes a pill of its own.
-  const dock = file ? (
-    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2 px-3 sm:bottom-4">
-      <ReadAloudToolbar
-        activeTabId={activeTab.id}
-        breaks={activeModel.readAloudBreaks}
-        chunks={activeModel.readAloudChunks}
-        script={readAloudScript}
-        className="overlay-surface pointer-events-auto flex w-full min-w-0 max-w-md sm:hidden"
-        controlIdPrefix="mobile-read-aloud"
-        onSelectSourceTab={selectTab}
-        reader={reader}
-        sections={activeModel.readAloudSections}
-      />
+  // the document's actions. A phone folds both into round buttons in the
+  // corner (PhoneDock), each opening its own pill.
+  const readAloudToolbar = (className: string) => (
+    <ReadAloudToolbar
+      activeTabId={activeTab.id}
+      breaks={activeModel.readAloudBreaks}
+      chunks={activeModel.readAloudChunks}
+      script={readAloudScript}
+      className={className}
+      onSelectSourceTab={selectTab}
+      reader={reader}
+      sections={activeModel.readAloudSections}
+    />
+  );
+  const documentActions = file ? (
+    <>
+      {canUseSplitView ? (
+        <Button
+          aria-label={splitTab ? "Close split view" : "Open split view"}
+          aria-pressed={Boolean(splitTab)}
+          className="hidden shrink-0 rounded-full lg:inline-flex"
+          onClick={toggleSplitView}
+          size="icon-sm"
+          title={splitTab ? "Close split view" : "Split view"}
+          type="button"
+          variant={splitTab ? "secondary" : "ghost"}
+        >
+          {splitTab ? (
+            <PanelRightClose aria-hidden="true" />
+          ) : (
+            <Columns2 aria-hidden="true" />
+          )}
+        </Button>
+      ) : null}
 
-      <div className="overlay-surface pointer-events-auto flex max-w-full items-center gap-1 rounded-full p-1.5 sm:w-[min(100%,54rem)]">
-        <ReadAloudToolbar
-          activeTabId={activeTab.id}
-          breaks={activeModel.readAloudBreaks}
-          chunks={activeModel.readAloudChunks}
-          script={readAloudScript}
-          className="hidden min-w-0 flex-1 sm:flex"
-          onSelectSourceTab={selectTab}
-          reader={reader}
-          sections={activeModel.readAloudSections}
+      <div
+        className={cn(
+          "flex shrink-0 items-center gap-1",
+          splitTab && "lg:hidden",
+        )}
+      >
+        <TabsList aria-label="Document view" className={DOCK_SEGMENTS}>
+          <TabsTrigger
+            aria-label="Preview"
+            className={DOCK_SEGMENT}
+            value="preview"
+          >
+            <BookOpen aria-hidden="true" />
+            <span className="hidden xl:inline">Preview</span>
+          </TabsTrigger>
+          {file.kind === "pdf" ? (
+            <TabsTrigger
+              aria-label="Original PDF"
+              className={DOCK_SEGMENT}
+              value="original"
+            >
+              <FileSearch aria-hidden="true" />
+              <span className="hidden xl:inline">Original</span>
+            </TabsTrigger>
+          ) : (
+            <TabsTrigger
+              aria-label="Source"
+              className={DOCK_SEGMENT}
+              value="source"
+            >
+              <Braces aria-hidden="true" />
+              <span className="hidden xl:inline">Source</span>
+            </TabsTrigger>
+          )}
+        </TabsList>
+
+        {!splitTab && canEditInPreview(file) && documentView === "preview" ? (
+          <EditPreviewButton
+            isEditing={editingTabIds.has(activeTab.id)}
+            onEditingChange={(isEditing) =>
+              setTabEditing(activeTab.id, isEditing)
+            }
+          />
+        ) : null}
+      </div>
+
+      {/* Text size and Copy stay in reach in both Preview and Source (a
+          PDF's original pages have their own zoom), followed by the
+          seldom-used actions menu and Remove document at the end of the
+          pill so their positions never shift. */}
+      <div className="flex shrink-0 items-center gap-1">
+        {file.kind === "pdf" && documentView === "original" ? null : (
+          <TextSizeControl />
+        )}
+        {!splitTab && file.kind !== "pdf" ? (
+          <CopySourceButton content={file.content} />
+        ) : null}
+        <DocumentActionsMenu
+          kind={file.kind}
+          onDownload={downloadDocument}
+          onOpenFile={openFilePicker}
+          onPaste={() => setIsPasteDialogOpen(true)}
         />
+        <RemoveDocumentButton onRemove={resetReader} />
+      </div>
+    </>
+  ) : null;
+  const dock = isPhone ? (
+    <PhoneDock
+      actions={documentActions}
+      // On a phone storage and theme leave the tab strip for the dock, after
+      // the document's own actions; nothing is saved until a tab holds one.
+      appControls={
+        <>
+          {readerState.tabs.some((tab) => tab.file) ? (
+            <ReaderStorageMenu
+              className="size-8 rounded-full"
+              onClearSession={handleClearReaderSession}
+              status={persistenceStatus}
+            />
+          ) : null}
+          <ModeToggle className="size-8 rounded-full" />
+        </>
+      }
+      canReadAloud={Boolean(file) && activeModel.readAloudChunks.length > 0}
+      isReading={
+        reader.sourceTabId === activeTab.id &&
+        (reader.status === "playing" || reader.status === "loading")
+      }
+      readAloud={readAloudToolbar(
+        cn(
+          "overlay-surface flex w-[calc(100vw_-_1.5rem)] max-w-md min-w-0",
+          DOCK_BUTTONS,
+        ),
+      )}
+    />
+  ) : !file ? null : (
+    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-3">
+      <div className="overlay-surface pointer-events-auto flex w-[min(100%,54rem)] max-w-full items-center gap-1 rounded-full p-1.5">
+        {readAloudToolbar("flex min-w-0 flex-1")}
 
         <span
           aria-hidden="true"
-          className="mx-1 hidden h-5 w-px shrink-0 bg-foreground/10 sm:block"
+          className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
         />
 
-        {canUseSplitView ? (
-          <Button
-            aria-label={splitTab ? "Close split view" : "Open split view"}
-            aria-pressed={Boolean(splitTab)}
-            className="hidden shrink-0 rounded-full lg:inline-flex"
-            onClick={toggleSplitView}
-            size="icon-sm"
-            title={splitTab ? "Close split view" : "Split view"}
-            type="button"
-            variant={splitTab ? "secondary" : "ghost"}
-          >
-            {splitTab ? (
-              <PanelRightClose aria-hidden="true" />
-            ) : (
-              <Columns2 aria-hidden="true" />
-            )}
-          </Button>
-        ) : null}
-
-        <div
-          className={cn(
-            "flex shrink-0 items-center gap-1",
-            splitTab && "lg:hidden",
-          )}
-        >
-          <TabsList aria-label="Document view" className={DOCK_SEGMENTS}>
-            <TabsTrigger
-              aria-label="Preview"
-              className={DOCK_SEGMENT}
-              value="preview"
-            >
-              <BookOpen aria-hidden="true" />
-              <span className="hidden xl:inline">Preview</span>
-            </TabsTrigger>
-            {file.kind === "pdf" ? (
-              <TabsTrigger
-                aria-label="Original PDF"
-                className={DOCK_SEGMENT}
-                value="original"
-              >
-                <FileSearch aria-hidden="true" />
-                <span className="hidden xl:inline">Original</span>
-              </TabsTrigger>
-            ) : (
-              <TabsTrigger
-                aria-label="Source"
-                className={DOCK_SEGMENT}
-                value="source"
-              >
-                <Braces aria-hidden="true" />
-                <span className="hidden xl:inline">Source</span>
-              </TabsTrigger>
-            )}
-          </TabsList>
-
-          {!splitTab && canEditInPreview(file) && documentView === "preview" ? (
-            <EditPreviewButton
-              isEditing={editingTabIds.has(activeTab.id)}
-              onEditingChange={(isEditing) =>
-                setTabEditing(activeTab.id, isEditing)
-              }
-            />
-          ) : null}
-        </div>
-
-        {/* Copy stays in reach in both Preview and Source, followed by the
-            seldom-used actions menu and Remove document at the end of the
-            pill so their positions never shift. */}
-        <div className="flex shrink-0 items-center gap-1">
-          {!splitTab && file.kind !== "pdf" ? (
-            <CopySourceButton content={file.content} />
-          ) : null}
-          <DocumentActionsMenu
-            kind={file.kind}
-            onDownload={downloadDocument}
-            onOpenFile={openFilePicker}
-            onPaste={() => setIsPasteDialogOpen(true)}
-          />
-          <RemoveDocumentButton onRemove={resetReader} />
-        </div>
+        {documentActions}
       </div>
     </div>
-  ) : null;
+  );
 
   return (
     <main
@@ -590,6 +637,8 @@ export function MarkdownReader() {
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onPaste={handlePaste}
+      // Every document view sizes its text from this one scale.
+      style={{ "--reader-text-scale": textSize } as CSSProperties}
     >
       {isDragging ? (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
@@ -635,6 +684,7 @@ export function MarkdownReader() {
             onUngroupTabs={removeTabGroup}
             onUpdateTabGroup={changeTabGroup}
             persistenceStatus={persistenceStatus}
+            showAppControls={!isPhone}
             tabs={readerState.tabs}
           />
         </div>
@@ -655,8 +705,9 @@ export function MarkdownReader() {
         />
 
         {/* The canvas: a soft grey panel inset in the window that the
-            document lies on, with the dock floating over its foot. */}
-        <div className="relative mx-2 mb-2 flex min-h-0 flex-1 overflow-hidden rounded-2xl bg-canvas">
+            document lies on, with the dock floating over its foot. A phone
+            gives it the whole width, with no window margin around it. */}
+        <div className="relative flex min-h-0 flex-1 overflow-hidden bg-canvas sm:mx-2 sm:mb-2 sm:rounded-2xl">
           {persistenceStatus === "restoring" ? (
             <SessionRestoring />
           ) : splitTab ? (

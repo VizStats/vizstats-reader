@@ -29,7 +29,7 @@ const THEME_DETAILS: Record<
   system: { icon: Monitor, label: "System" },
 };
 
-export function ModeToggle() {
+export function ModeToggle({ className }: { className?: string }) {
   const { setTheme, theme } = useTheme();
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -52,6 +52,7 @@ export function ModeToggle() {
         render={
           <Button
             aria-label={`${currentDetails.label} theme. Switch to ${nextDetails.label} theme`}
+            className={className}
             onClick={() => setTheme(nextTheme)}
             size="icon"
             type="button"

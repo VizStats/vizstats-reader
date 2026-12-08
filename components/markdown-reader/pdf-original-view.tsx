@@ -198,7 +198,7 @@ export function PdfOriginalView({
 
       <div
         ref={viewportRef}
-        className="relative min-h-0 flex-1 overflow-auto px-3 pt-3 pb-36 sm:px-6 sm:pt-4 sm:pb-28"
+        className="relative min-h-0 flex-1 overflow-auto px-3 pt-3 pb-24 sm:px-6 sm:pt-4 sm:pb-28"
       >
         {error ? (
           <Alert className="mx-auto max-w-lg" variant="destructive">

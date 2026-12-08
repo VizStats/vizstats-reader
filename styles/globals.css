@@ -213,14 +213,20 @@
     left: 100%;
   }
 
+  .markdown-preview,
+  .code-text,
+  .screenplay-preview {
+    --reader-rem: calc(1rem * var(--reader-text-scale, 1));
+  }
+
   .markdown-preview {
     color: var(--foreground);
-    font-size: 1rem;
+    font-size: calc(1 * var(--reader-rem));
     line-height: 1.75;
   }
 
   .markdown-preview > * + * {
-    margin-top: 1.15rem;
+    margin-top: calc(1.15 * var(--reader-rem));
   }
 
   .markdown-preview h1,
@@ -238,43 +244,43 @@
 
   /* Space sets a heading apart, never a rule under it. */
   .markdown-preview h1 {
-    font-size: 2.4rem;
+    font-size: calc(2.4 * var(--reader-rem));
     letter-spacing: -0.025em;
     line-height: 1.1;
   }
 
   .markdown-preview h2 {
-    font-size: 1.65rem;
+    font-size: calc(1.65 * var(--reader-rem));
     letter-spacing: -0.02em;
   }
 
   .markdown-preview > * + h2,
   .markdown-preview > * + h3 {
-    margin-top: 2.25rem;
+    margin-top: calc(2.25 * var(--reader-rem));
   }
 
   @media (max-width: 640px) {
     .markdown-preview h1 {
-      font-size: 2rem;
+      font-size: calc(2 * var(--reader-rem));
     }
 
     .markdown-preview h2 {
-      font-size: 1.45rem;
+      font-size: calc(1.45 * var(--reader-rem));
     }
   }
 
   .markdown-preview h3 {
-    font-size: 1.35rem;
+    font-size: calc(1.35 * var(--reader-rem));
   }
 
   .markdown-preview h4 {
-    font-size: 1.1rem;
+    font-size: calc(1.1 * var(--reader-rem));
   }
 
   .markdown-preview h5,
   .markdown-preview h6 {
     color: var(--muted-foreground);
-    font-size: 0.95rem;
+    font-size: calc(0.95 * var(--reader-rem));
     text-transform: uppercase;
   }
 
@@ -309,7 +315,7 @@
 
   .markdown-preview ul,
   .markdown-preview ol {
-    padding-left: 1.4rem;
+    padding-left: calc(1.4 * var(--reader-rem));
   }
 
   .markdown-preview ul {
@@ -321,24 +327,26 @@
   }
 
   .markdown-preview li + li {
-    margin-top: 0.35rem;
+    margin-top: calc(0.35 * var(--reader-rem));
   }
 
   .markdown-preview li > ul,
   .markdown-preview li > ol {
-    margin-top: 0.35rem;
+    margin-top: calc(0.35 * var(--reader-rem));
   }
 
   .markdown-preview input[type="checkbox"] {
     accent-color: var(--core-teal);
-    margin-right: 0.45rem;
-    transform: translateY(0.1rem);
+    block-size: 0.85em;
+    inline-size: 0.85em;
+    margin-right: calc(0.45 * var(--reader-rem));
+    transform: translateY(calc(0.1 * var(--reader-rem)));
   }
 
   .markdown-preview .task-list-item,
   .markdown-preview li:has(> input[type="checkbox"]) {
     list-style: none;
-    margin-left: -1.35rem;
+    margin-left: calc(-1.35 * var(--reader-rem));
   }
 
   .markdown-preview blockquote {
@@ -347,13 +355,13 @@
     border-radius: 0 0.875rem 0.875rem 0;
     color: color-mix(in oklch, var(--foreground), var(--muted-foreground) 35%);
     margin-left: 0;
-    padding: 0.85rem 1.1rem;
+    padding: calc(0.85 * var(--reader-rem)) calc(1.1 * var(--reader-rem));
   }
 
   .markdown-preview hr {
     border: 0;
     border-top: 1px solid var(--border);
-    margin: 2rem 0;
+    margin: calc(2 * var(--reader-rem)) 0;
   }
 
   .markdown-preview :not(pre) > code {
@@ -362,7 +370,7 @@
     color: var(--foreground);
     font-family: var(--font-mono);
     font-size: 0.86em;
-    padding: 0.12rem 0.38rem;
+    padding: calc(0.12 * var(--reader-rem)) calc(0.38 * var(--reader-rem));
   }
 
   .markdown-preview figure {
@@ -375,8 +383,8 @@
     border-bottom: 1px solid rgb(255 255 255 / 0.08);
     color: rgb(255 255 255 / 0.55);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    padding: 0.55rem 1rem;
+    font-size: calc(0.75 * var(--reader-rem));
+    padding: calc(0.55 * var(--reader-rem)) calc(1 * var(--reader-rem));
   }
 
   /* A diagram lies on a soft tile of its own, its caption quiet above it. */
@@ -393,18 +401,18 @@
     background: var(--core-charcoal);
     color: color-mix(in srgb, var(--core-teal) 15%, white);
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: calc(0.85 * var(--reader-rem));
     line-height: 1.65;
     overflow-x: auto;
-    padding: 1rem 1.1rem;
+    padding: calc(1 * var(--reader-rem)) calc(1.1 * var(--reader-rem));
   }
 
   .markdown-preview .mermaid-caption {
     align-items: center;
     display: flex;
-    gap: 0.75rem;
+    gap: calc(0.75 * var(--reader-rem));
     justify-content: space-between;
-    padding-block: 0.25rem;
+    padding-block: calc(0.25 * var(--reader-rem));
   }
 
   .markdown-preview .mermaid-toggle {
@@ -415,7 +423,7 @@
   .markdown-preview .mermaid-diagram {
     background: transparent;
     overflow-x: auto;
-    padding: 1.5rem 1rem;
+    padding: calc(1.5 * var(--reader-rem)) calc(1 * var(--reader-rem));
   }
 
   .markdown-preview .mermaid-diagram svg {
@@ -436,38 +444,38 @@
     align-items: center;
     color: var(--muted-foreground);
     display: flex;
-    font-size: 0.875rem;
+    font-size: calc(0.875 * var(--reader-rem));
     justify-content: center;
-    min-height: 8rem;
+    min-height: calc(8 * var(--reader-rem));
   }
 
   .markdown-preview .mermaid-error {
     border-bottom: 1px solid var(--border);
     color: var(--destructive);
     display: flex;
-    gap: 0.625rem;
-    padding: 0.75rem 1rem;
+    gap: calc(0.625 * var(--reader-rem));
+    padding: calc(0.75 * var(--reader-rem)) calc(1 * var(--reader-rem));
   }
 
   .markdown-preview .mermaid-error > svg {
     flex-shrink: 0;
-    margin-top: 0.2rem;
-    height: 1rem;
-    width: 1rem;
+    margin-top: calc(0.2 * var(--reader-rem));
+    height: calc(1 * var(--reader-rem));
+    width: calc(1 * var(--reader-rem));
   }
 
   .markdown-preview .mermaid-error-title {
     color: var(--destructive);
-    font-size: 0.875rem;
+    font-size: calc(0.875 * var(--reader-rem));
     font-weight: 600;
   }
 
   .markdown-preview .mermaid-error-message {
     color: var(--muted-foreground);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: calc(0.75 * var(--reader-rem));
     line-height: 1.5;
-    margin-top: 0.25rem;
+    margin-top: calc(0.25 * var(--reader-rem));
     white-space: pre-wrap;
     word-break: break-word;
   }
@@ -484,7 +492,7 @@
     align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
+    gap: calc(0.45 * var(--reader-rem));
   }
 
   .markdown-preview .badge-row img,
@@ -506,8 +514,8 @@
     border-radius: 0.35rem;
     color: var(--muted-foreground);
     display: inline-flex;
-    font-size: 0.875rem;
-    padding: 0.1rem 0.35rem;
+    font-size: calc(0.875 * var(--reader-rem));
+    padding: calc(0.1 * var(--reader-rem)) calc(0.35 * var(--reader-rem));
   }
 
   /* A table is a soft sheet: a grey head, rows apart by a faint line, no
@@ -525,7 +533,7 @@
 
   .markdown-preview th,
   .markdown-preview td {
-    padding: 0.65rem 0.9rem;
+    padding: calc(0.65 * var(--reader-rem)) calc(0.9 * var(--reader-rem));
     text-align: left;
     vertical-align: top;
   }
@@ -564,9 +572,31 @@
   }
 
   .markdown-preview .text-table td {
-    max-width: 28rem;
+    max-width: calc(28 * var(--reader-rem));
     overflow-wrap: anywhere;
     white-space: pre-line;
+  }
+
+  /* The open card's fan of file pages (FileTypeFan). Each page is tinted by
+     its kind against the paper, so it reads in both themes. */
+  .file-fan-page {
+    filter: drop-shadow(0 6px 10px oklch(0 0 0 / 0.08))
+      drop-shadow(0 1px 2px oklch(0 0 0 / 0.06));
+    transform: translateX(calc(-50% + var(--x) * var(--spread)))
+      translateY(calc(var(--y) * var(--spread)))
+      rotate(calc(var(--rotate) * var(--spread)));
+  }
+
+  .dark .file-fan-page {
+    filter: drop-shadow(0 6px 12px oklch(0 0 0 / 0.35));
+  }
+
+  .file-fan-sheet {
+    fill: color-mix(in oklch, var(--tint) 14%, var(--paper));
+  }
+
+  .file-fan-fold {
+    fill: color-mix(in oklch, var(--tint) 34%, var(--paper));
   }
 
   /* Code, data and logs: the file's own lines, numbered in a gutter that
@@ -577,7 +607,7 @@
     color: var(--foreground);
     counter-reset: code-line;
     font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: calc(0.8125 * var(--reader-rem));
     line-height: 1.7;
     overflow-x: auto;
     tab-size: 4;
@@ -587,7 +617,7 @@
     counter-increment: code-line;
     display: block;
     min-height: 1lh;
-    padding-left: calc(var(--gutter) + 1.5rem);
+    padding-left: calc(var(--gutter) + 1.5 * var(--reader-rem));
     position: relative;
     white-space: pre;
   }
@@ -615,18 +645,60 @@
     color: var(--shiki-dark);
   }
 
+  /* A phone reads at a hand's length: the text and its spacing step down,
+     the page around it keeps its size and padding. */
+  @media (width < 40rem) {
+    .markdown-preview {
+      font-size: calc(0.9375 * var(--reader-rem));
+      line-height: 1.65;
+    }
+
+    .markdown-preview > * + * {
+      margin-top: calc(0.95 * var(--reader-rem));
+    }
+
+    .markdown-preview > * + h2,
+    .markdown-preview > * + h3 {
+      margin-top: calc(1.75 * var(--reader-rem));
+    }
+
+    .markdown-preview h1 {
+      font-size: calc(1.65 * var(--reader-rem));
+    }
+
+    .markdown-preview h2 {
+      font-size: calc(1.3 * var(--reader-rem));
+    }
+
+    .markdown-preview h3 {
+      font-size: calc(1.125 * var(--reader-rem));
+    }
+
+    .markdown-preview h4 {
+      font-size: calc(1 * var(--reader-rem));
+    }
+
+    .markdown-preview pre {
+      font-size: calc(0.75 * var(--reader-rem));
+    }
+
+    .code-text {
+      font-size: calc(0.75 * var(--reader-rem));
+    }
+  }
+
   .markdown-preview section[data-footnotes] {
     border-top: 1px solid var(--border);
     color: var(--muted-foreground);
-    font-size: 0.9rem;
-    margin-top: 2rem;
-    padding-top: 1rem;
+    font-size: calc(0.9 * var(--reader-rem));
+    margin-top: calc(2 * var(--reader-rem));
+    padding-top: calc(1 * var(--reader-rem));
   }
 
   .markdown-preview section[data-footnotes] > h2 {
     border: 0;
     color: var(--muted-foreground);
-    font-size: 0.85rem;
+    font-size: calc(0.85 * var(--reader-rem));
     padding: 0;
     text-transform: uppercase;
   }
@@ -640,7 +712,11 @@
   /* Screenplay preview: printed pages at true proportions. A page is US
      Letter in 12pt Courier, 8.5 x 11in, so 1in = 6em; type scales with the
      reading column. The body is the 60-character measure between the 1.5in
-     and 1in margins, and cue and dialogue indents are shares of it. */
+     and 1in margins, and cue and dialogue indents are shares of it. On a
+     narrow screen the whole page scales down, type included, as a PDF page
+     does: it keeps its lines and its shape rather than rewrapping. A
+     smaller text size shrinks the page with its type; a larger one stops
+     where the page fills the column, so a page is never cut. */
   .screenplay-preview {
     --screenplay-paper: var(--paper);
     color: var(--foreground);
@@ -658,7 +734,7 @@
     background: var(--screenplay-paper);
     border-radius: 4px;
     box-shadow: var(--paper-shadow);
-    font-size: clamp(10px, 100cqi / 51, 16px);
+    font-size: min(100cqi / 51, 16px * var(--reader-text-scale, 1));
     line-height: 1;
     margin-inline: auto;
     min-height: 66em;
@@ -902,61 +978,6 @@
     }
   }
 
-  /* Too narrow for a true page: keep the pages and their breaks, reflow the
-     text at a readable size. */
-  @container (width < 32rem) {
-    .screenplay-page {
-      font-size: 0.8125rem;
-      line-height: 1.35;
-      min-height: 0;
-      padding: 3em 1.25em 2.5em;
-    }
-
-    .screenplay-page-number {
-      right: 1.25em;
-      top: 1.25em;
-    }
-
-    .screenplay-character,
-    .screenplay-more {
-      margin-left: 37%;
-    }
-
-    .screenplay-line-dialogue,
-    .screenplay-line-lyric {
-      margin-left: 17%;
-      max-width: 58%;
-    }
-
-    .screenplay-line-parenthetical {
-      margin-left: 27%;
-      max-width: 40%;
-    }
-
-    .screenplay-cover-headline {
-      margin-top: 4em;
-    }
-
-    .screenplay-cover-foot {
-      flex-direction: column;
-      padding-top: 4em;
-    }
-
-    .screenplay-cover-foot [data-side="right"] {
-      text-align: left;
-    }
-
-    .screenplay-scene-number[data-side="left"] {
-      display: none;
-    }
-
-    .screenplay-scene-number[data-side="right"] {
-      float: right;
-      margin-left: 2ch;
-      position: static;
-    }
-  }
-
   /* Fallback block highlight when Custom Highlight API is unavailable or
      spoken text is synthetic (e.g. screenplay scene headings). */
   .markdown-preview [data-speaking],
@@ -995,4 +1016,20 @@
   color: #f4fbfc;
   text-decoration: underline;
   text-decoration-color: #58d1e2;
+}
+
+/* No visible scrollbars, on phones or large screens: neither the browser's
+   own nor the drawn ScrollArea bar. Every region still scrolls by wheel,
+   trackpad, touch and keyboard. Unlayered so it outranks any scrollbar
+   utility. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+[data-slot="scroll-area-scrollbar"] {
+  display: none;
 }

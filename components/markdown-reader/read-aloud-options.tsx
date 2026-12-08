@@ -101,10 +101,7 @@ export function ReadAloudOptions({
           >
             <ListTree aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="max-h-72 w-64 scrollbar-hide"
-          >
+          <DropdownMenuContent align="end" className="max-h-72 w-64">
             {sections.map((section, index) => (
               <DropdownMenuItem
                 key={`${section.id}-${section.chunkIndex}`}
@@ -325,7 +322,7 @@ export function ReadAloudOptions({
                       Recast
                     </Button>
                   </div>
-                  <div className="flex max-h-56 flex-col gap-1.5 overflow-y-auto pr-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-muted-foreground/30">
+                  <div className="flex max-h-56 flex-col gap-1.5 overflow-y-auto pr-1">
                     {cast.characters.map((character) => (
                       <div
                         className="flex items-center gap-2"

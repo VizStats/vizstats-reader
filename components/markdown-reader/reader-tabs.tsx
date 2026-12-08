@@ -60,6 +60,7 @@ export function ReaderTabs({
   onUngroupTabs,
   onUpdateTabGroup,
   persistenceStatus,
+  showAppControls = true,
   tabs,
 }: {
   activeTabId: string;
@@ -89,6 +90,9 @@ export function ReaderTabs({
     updates: Partial<Pick<ReaderTabGroup, "collapsed" | "color" | "name">>,
   ) => void;
   persistenceStatus: ReaderPersistenceStatus;
+  // Storage and theme sit at the strip's end, except on a phone, where the
+  // dock holds them (PhoneDock).
+  showAppControls?: boolean;
   tabs: ReaderTab[];
 }) {
   const { activeTabRef, tabListRef } = useActiveTabScroll(
@@ -105,9 +109,7 @@ export function ReaderTabs({
   const groupsById = new Map(groups.map((group) => [group.id, group]));
   const renderedGroupIds = new Set<string>();
   const orderedGroups = [
-    ...new Set(
-      tabs.flatMap((tab) => (tab.groupId ? [tab.groupId] : [])),
-    ),
+    ...new Set(tabs.flatMap((tab) => (tab.groupId ? [tab.groupId] : []))),
   ].flatMap((groupId) => {
     const group = groupsById.get(groupId);
 
@@ -216,13 +218,8 @@ export function ReaderTabs({
     resetDragState();
   }
 
-  function moveGroupByKeyboard(
-    groupId: string,
-    direction: "left" | "right",
-  ) {
-    const groupIndex = orderedGroups.findIndex(
-      (group) => group.id === groupId,
-    );
+  function moveGroupByKeyboard(groupId: string, direction: "left" | "right") {
+    const groupIndex = orderedGroups.findIndex((group) => group.id === groupId);
     const targetGroup =
       orderedGroups[groupIndex + (direction === "left" ? -1 : 1)];
 
@@ -381,7 +378,7 @@ export function ReaderTabs({
           <div
             ref={tabListRef}
             aria-label="Reader tabs"
-            className="flex min-w-0 items-end gap-0.5 overflow-x-auto px-3 scrollbar-hide"
+            className="flex min-w-0 items-end gap-0.5 overflow-x-auto px-3"
             role="tablist"
           >
             {tabs.map((tab, index) => {
@@ -544,16 +541,18 @@ export function ReaderTabs({
       )}
 
       {/* Nothing is saved, and nothing can be cleared, until a tab holds a document. */}
-      {tabs.some((tab) => tab.file) ? (
+      {showAppControls && tabs.some((tab) => tab.file) ? (
         <ReaderStorageMenu
           onClearSession={onClearSession}
           status={persistenceStatus}
         />
       ) : null}
 
-      <div className="mb-0.5 shrink-0">
-        <ModeToggle />
-      </div>
+      {showAppControls ? (
+        <div className="mb-0.5 shrink-0">
+          <ModeToggle />
+        </div>
+      ) : null}
     </div>
   );
 }
