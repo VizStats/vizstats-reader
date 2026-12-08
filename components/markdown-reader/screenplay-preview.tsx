@@ -11,6 +11,7 @@ import {
 import { createPortal, flushSync } from "react-dom";
 
 import { usePreviewTracking } from "@/hooks/use-preview-tracking";
+import { useScreenplayMargins } from "@/hooks/use-screenplay-margins";
 import {
   parseFountainInline,
   type FountainInline,
@@ -67,6 +68,7 @@ export function ScreenplayPreview({
 }) {
   const articleRef = useRef<HTMLElement>(null);
   const { ids, pages, screenplay } = useScreenplayLayout(content);
+  const [margins] = useScreenplayMargins();
 
   usePreviewTracking(articleRef, {
     activeSentence,
@@ -86,6 +88,7 @@ export function ScreenplayPreview({
   return (
     <article
       className="screenplay-preview"
+      data-margins={margins}
       data-readable-root="preview"
       ref={articleRef}
     >

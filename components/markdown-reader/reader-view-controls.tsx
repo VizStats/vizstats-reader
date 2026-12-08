@@ -10,6 +10,7 @@ import {
   FileX,
   PencilLine,
   Printer,
+  Proportions,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,11 +19,13 @@ import { ResizablePage } from "@/components/markdown-reader/resizable-page";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useScreenplayMargins } from "@/hooks/use-screenplay-margins";
 import { rememberReadableSelection } from "@/lib/markdown/speech";
 import type { LoadedFile } from "@/lib/markdown/types";
 import { cn } from "@/lib/utils";
@@ -118,6 +121,7 @@ export function DocumentActionsMenu({
   onOpenFile: () => void;
   onPaste: () => void;
 }) {
+  const [margins, setMargins] = useScreenplayMargins();
   const downloadLabel =
     kind === "pdf"
       ? "Export text as .md"
@@ -158,10 +162,23 @@ export function DocumentActionsMenu({
           {downloadLabel}
         </DropdownMenuItem>
         {kind === "screenplay" ? (
-          <DropdownMenuItem onClick={() => window.print()}>
-            <Printer aria-hidden="true" />
-            Print or save as PDF…
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem onClick={() => window.print()}>
+              <Printer aria-hidden="true" />
+              Print or save as PDF…
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {/* On screen only: printing always keeps the printed margins. */}
+            <DropdownMenuCheckboxItem
+              checked={margins === "print"}
+              onCheckedChange={(checked) =>
+                setMargins(checked ? "print" : "tight")
+              }
+            >
+              <Proportions aria-hidden="true" />
+              Print margins
+            </DropdownMenuCheckboxItem>
+          </>
         ) : null}
       </DropdownMenuContent>
     </DropdownMenu>

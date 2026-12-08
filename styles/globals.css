@@ -749,6 +749,33 @@
     top: 3em;
   }
 
+  /* Screen margins: the printed margins give way to a narrow even one, for a
+     script read on screen rather than on paper. The body keeps its 60
+     characters and its 55 lines, so pages break where they print; the page
+     is narrower, so its type grows to fill the column. The scene numbers
+     still fit in the margins. */
+  .screenplay-preview[data-margins="tight"] .screenplay-page {
+    font-size: min(100cqi / 45, 16px * var(--reader-text-scale, 1));
+    min-height: 61em;
+    padding: 3em 4.5em;
+    width: min(100%, 45em);
+  }
+
+  .screenplay-preview[data-margins="tight"] .screenplay-page-number {
+    right: 4.5em;
+    top: 1.25em;
+  }
+
+  .screenplay-preview[data-margins="tight"]
+    .screenplay-scene-number[data-side="left"] {
+    right: calc(100% + 1.25em);
+  }
+
+  .screenplay-preview[data-margins="tight"]
+    .screenplay-scene-number[data-side="right"] {
+    left: calc(100% + 1.25em);
+  }
+
   /* One blank line between elements. */
   .screenplay-page-body > * + * {
     margin-top: 1lh;
