@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ClipboardEvent, type ReactNode } from "react";
+import { type ClipboardEvent, type ReactNode } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -15,6 +15,7 @@ import { EditableMarkdownPreview } from "@/components/markdown-reader/editable-m
 import { FileSummary } from "@/components/markdown-reader/file-summary";
 import { Outline } from "@/components/markdown-reader/outline";
 import { PdfOriginalView } from "@/components/markdown-reader/pdf-original-view";
+import { ResizablePage } from "@/components/markdown-reader/resizable-page";
 import { ScreenplayPreview } from "@/components/markdown-reader/screenplay-preview";
 import {
   EditPreviewButton,
@@ -36,6 +37,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { ReadAloudController } from "@/hooks/use-read-aloud";
+import { useSidebarOpen } from "@/hooks/use-sidebar-open";
 import {
   getSpeakingLine,
   getSpeakingSentence,
@@ -52,8 +54,15 @@ import { cn } from "@/lib/utils";
 type UpdateReaderTab = (tabId: string, updates: Partial<ReaderTab>) => void;
 
 // Text the reader sets itself lies on a sheet of paper on the canvas; a
-// screenplay draws its own pages.
-const PAPER = "mx-auto max-w-3xl";
+// screenplay draws its own pages. A Markdown page's width is the reader's to
+// choose (ResizablePage); a screenplay's and a PDF's stay fixed.
+function getPageColumnClass(file: LoadedFile) {
+  return file.kind === "screenplay"
+    ? "mx-auto max-w-4xl"
+    : file.kind === "pdf"
+      ? "mx-auto max-w-3xl"
+      : undefined;
+}
 
 function PaperSheet({
   children,
@@ -66,10 +75,16 @@ function PaperSheet({
     return children;
   }
 
-  return (
+  const sheet = (
     <div className="rounded-3xl bg-paper px-6 py-10 shadow-paper sm:px-12 sm:py-14">
       {children}
     </div>
+  );
+
+  return file.kind === "markdown" ? (
+    <ResizablePage>{sheet}</ResizablePage>
+  ) : (
+    sheet
   );
 }
 
@@ -101,7 +116,7 @@ export function SingleReaderView({
   updateTab: UpdateReaderTab;
 }) {
   const file = activeTab.file;
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useSidebarOpen();
 
   return (
     <div className={cn("min-h-0 flex-1 overflow-hidden", className)}>
@@ -180,9 +195,7 @@ export function SingleReaderView({
                   file
                     ? cn(
                         "w-full px-3 pt-3 pb-36 sm:px-6 sm:pt-6 sm:pb-28",
-                        file.kind === "screenplay"
-                          ? "mx-auto max-w-4xl"
-                          : PAPER,
+                        getPageColumnClass(file),
                       )
                     : "flex min-h-full w-full items-center justify-center p-4 sm:p-6",
                 )}
@@ -470,10 +483,7 @@ function SplitReaderPane({
             <div
               className={cn(
                 file
-                  ? cn(
-                      "w-full px-3 pb-28",
-                      file.kind === "screenplay" ? "mx-auto max-w-4xl" : PAPER,
-                    )
+                  ? cn("w-full px-3 pb-28", getPageColumnClass(file))
                   : "flex min-h-full w-full items-center justify-center p-6",
               )}
             >
