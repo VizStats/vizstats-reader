@@ -40,12 +40,12 @@ export function EditPreviewButton({
     <Button
       aria-label={label}
       aria-pressed={isEditing}
-      className="shrink-0"
+      className="shrink-0 rounded-full"
       onClick={() => onEditingChange(!isEditing)}
-      size={compact ? "icon-sm" : "icon"}
+      size={compact ? "icon-xs" : "icon-sm"}
       title={label}
       type="button"
-      variant={isEditing ? "default" : "secondary"}
+      variant={isEditing ? "default" : "ghost"}
     >
       {isEditing ? (
         <Check aria-hidden="true" />
@@ -73,7 +73,7 @@ export function CopySourceButton({ content }: { content: string }) {
   return (
     <Button
       aria-label={label}
-      className="shrink-0"
+      className="shrink-0 rounded-full"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(content);
@@ -93,10 +93,10 @@ export function CopySourceButton({ content }: { content: string }) {
           resetTimerRef.current = null;
         }, 2000);
       }}
-      size="icon"
+      size="icon-sm"
       title={label}
       type="button"
-      variant="secondary"
+      variant="ghost"
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
     </Button>
@@ -129,11 +129,11 @@ export function DocumentActionsMenu({
         render={
           <Button
             aria-label="More document actions"
-            className="shrink-0"
-            size="icon"
+            className="shrink-0 rounded-full"
+            size="icon-sm"
             title="More"
             type="button"
-            variant="secondary"
+            variant="ghost"
           />
         }
       >
@@ -168,12 +168,12 @@ export function RemoveDocumentButton({ onRemove }: { onRemove: () => void }) {
   return (
     <Button
       aria-label="Remove document"
-      className="shrink-0"
+      className="shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
       onClick={onRemove}
-      size="icon"
+      size="icon-sm"
       title="Remove document"
       type="button"
-      variant="destructive"
+      variant="ghost"
     >
       <FileX aria-hidden="true" />
     </Button>
@@ -190,25 +190,29 @@ export function SourceView({
   onChange: (content: string) => void;
 }) {
   return (
-    <div className="h-full bg-muted/30">
-      <textarea
-        aria-label={label}
-        className="h-full min-h-full w-full resize-none overflow-auto bg-transparent p-5 font-mono text-xs leading-relaxed text-foreground caret-[#03444A] outline-none selection:bg-[#58D1E2]/30 placeholder:text-muted-foreground dark:caret-[#58D1E2] sm:p-8"
-        data-readable-root="source"
-        onChange={(event) => onChange(event.currentTarget.value)}
-        onSelect={(event) => {
-          const textarea = event.currentTarget;
+    // The source lies on paper too, running off the canvas's foot so it
+    // scrolls under the dock.
+    <div className="h-full px-3 pt-3 sm:px-6 sm:pt-6">
+      <div className="mx-auto h-full max-w-4xl overflow-hidden rounded-t-3xl bg-paper shadow-paper">
+        <textarea
+          aria-label={label}
+          className="h-full min-h-full w-full resize-none overflow-auto bg-transparent px-5 pt-6 pb-36 font-mono text-xs leading-relaxed text-foreground caret-[#03444A] outline-none selection:bg-[#58D1E2]/30 placeholder:text-muted-foreground dark:caret-[#58D1E2] sm:px-10 sm:pt-10 sm:pb-28"
+          data-readable-root="source"
+          onChange={(event) => onChange(event.currentTarget.value)}
+          onSelect={(event) => {
+            const textarea = event.currentTarget;
 
-          rememberReadableSelection(
-            textarea.value.slice(
-              textarea.selectionStart,
-              textarea.selectionEnd,
-            ),
-          );
-        }}
-        spellCheck={false}
-        value={content}
-      />
+            rememberReadableSelection(
+              textarea.value.slice(
+                textarea.selectionStart,
+                textarea.selectionEnd,
+              ),
+            );
+          }}
+          spellCheck={false}
+          value={content}
+        />
+      </div>
     </div>
   );
 }

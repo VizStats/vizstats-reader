@@ -19,9 +19,9 @@ export function Outline({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col p-3 text-card-foreground">
-      <div className="flex items-center gap-2 px-1 pb-1">
-        <ListTree className="size-4 text-[#03444A] dark:text-[#58D1E2]" />
-        <h2 className="flex-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center gap-2 px-2 pb-1">
+        <ListTree className="size-4 text-muted-foreground" />
+        <h2 className="flex-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
           Outline
         </h2>
         {showPages ? (
@@ -45,15 +45,15 @@ export function Outline({
               <a
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "flex items-baseline gap-2 rounded-md px-2 py-1.5 text-sm transition hover:bg-muted hover:text-foreground",
+                  "flex items-baseline gap-2 rounded-xl px-2.5 py-1.5 text-sm transition-colors",
                   isActive
-                    ? "bg-[#58D1E2]/12 text-foreground ring-1 ring-[#58D1E2]/25"
-                    : "text-muted-foreground",
+                    ? "bg-paper font-medium text-foreground shadow-xs"
+                    : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
                 )}
                 href={`#${heading.id}`}
                 key={heading.id}
                 style={{
-                  paddingLeft: `${(heading.level - 1) * 0.75 + 0.5}rem`,
+                  paddingLeft: `${(heading.level - 1) * 0.75 + 0.625}rem`,
                 }}
               >
                 <span className="min-w-0 flex-1 truncate">{heading.text}</span>
@@ -99,7 +99,7 @@ export function Outline({
           })}
         </nav>
       ) : (
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 px-2 text-sm text-muted-foreground">
           Headings from the document will appear here.
         </p>
       )}

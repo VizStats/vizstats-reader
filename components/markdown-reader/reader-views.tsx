@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ClipboardEvent } from "react";
+import { useState, type ClipboardEvent, type ReactNode } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -51,10 +51,33 @@ import { cn } from "@/lib/utils";
 
 type UpdateReaderTab = (tabId: string, updates: Partial<ReaderTab>) => void;
 
+// Text the reader sets itself lies on a sheet of paper on the canvas; a
+// screenplay draws its own pages.
+const PAPER = "mx-auto max-w-3xl";
+
+function PaperSheet({
+  children,
+  file,
+}: {
+  children: ReactNode;
+  file: LoadedFile;
+}) {
+  if (file.kind === "screenplay") {
+    return children;
+  }
+
+  return (
+    <div className="rounded-3xl bg-paper px-6 py-10 shadow-paper sm:px-12 sm:py-14">
+      {children}
+    </div>
+  );
+}
+
 export function SingleReaderView({
   activeModel,
   activeTab,
   className,
+  dock,
   handlePaste,
   isEditing,
   isDragging,
@@ -67,6 +90,7 @@ export function SingleReaderView({
   activeModel: ReaderTabModel;
   activeTab: ReaderTab;
   className?: string;
+  dock?: ReactNode;
   handlePaste: (event: ClipboardEvent<HTMLElement>) => void;
   isEditing: boolean;
   isDragging: boolean;
@@ -83,8 +107,8 @@ export function SingleReaderView({
     <div className={cn("min-h-0 flex-1 overflow-hidden", className)}>
       {file ? (
         isSidebarOpen ? (
-          <aside className="hidden w-72 shrink-0 flex-col overflow-hidden border-r border-border/70 bg-card/40 lg:flex xl:w-80">
-            <div className="flex flex-col gap-3 border-b border-border/70 p-3">
+          <aside className="hidden w-72 shrink-0 flex-col overflow-hidden lg:flex xl:w-80">
+            <div className="flex flex-col gap-3 p-3 pb-1">
               {activeTab.error ? (
                 <Alert variant="destructive">
                   <AlertCircle aria-hidden="true" />
@@ -106,7 +130,7 @@ export function SingleReaderView({
             />
           </aside>
         ) : (
-          <aside className="hidden w-11 shrink-0 justify-center border-r border-border/70 bg-card/40 py-3 lg:flex">
+          <aside className="hidden w-12 shrink-0 justify-center py-3 lg:flex">
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -129,7 +153,7 @@ export function SingleReaderView({
         )
       ) : null}
 
-      <section className="flex min-w-0 flex-1 flex-col overflow-hidden bg-card text-card-foreground">
+      <section className="relative flex min-w-0 flex-1 flex-col overflow-hidden text-card-foreground">
         <TabsContent
           value="preview"
           className="mt-0 min-h-0 flex-1 overflow-hidden"
@@ -154,28 +178,35 @@ export function SingleReaderView({
               <div
                 className={cn(
                   file
-                    ? "mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 lg:px-10"
+                    ? cn(
+                        "w-full px-3 pt-3 pb-36 sm:px-6 sm:pt-6 sm:pb-28",
+                        file.kind === "screenplay"
+                          ? "mx-auto max-w-4xl"
+                          : PAPER,
+                      )
                     : "flex min-h-full w-full items-center justify-center p-4 sm:p-6",
                 )}
               >
                 {file ? (
-                  <DocumentPreview
-                    activeSentence={getSpeakingSentence(reader, activeTab.id)}
-                    activeSourceLine={getSpeakingLine(
-                      reader,
-                      activeTab.id,
-                      activeModel.readAloudChunkLines,
-                    )}
-                    file={file}
-                    isEditing={isEditing}
-                    key={`${activeTab.id}:${isEditing ? "editing" : "reading"}`}
-                    onActiveHeadingChange={(headingId) =>
-                      updateTab(activeTab.id, { activeHeadingId: headingId })
-                    }
-                    onChange={(content) =>
-                      onSourceChange(activeTab.id, content)
-                    }
-                  />
+                  <PaperSheet file={file}>
+                    <DocumentPreview
+                      activeSentence={getSpeakingSentence(reader, activeTab.id)}
+                      activeSourceLine={getSpeakingLine(
+                        reader,
+                        activeTab.id,
+                        activeModel.readAloudChunkLines,
+                      )}
+                      file={file}
+                      isEditing={isEditing}
+                      key={`${activeTab.id}:${isEditing ? "editing" : "reading"}`}
+                      onActiveHeadingChange={(headingId) =>
+                        updateTab(activeTab.id, { activeHeadingId: headingId })
+                      }
+                      onChange={(content) =>
+                        onSourceChange(activeTab.id, content)
+                      }
+                    />
+                  </PaperSheet>
                 ) : (
                   <div className="flex w-full max-w-md flex-col gap-4">
                     {activeTab.error ? (
@@ -224,6 +255,8 @@ export function SingleReaderView({
             />
           </TabsContent>
         ) : null}
+
+        {dock}
       </section>
     </div>
   );
@@ -321,7 +354,7 @@ function SplitReaderPane({
 
   return (
     <Tabs
-      className="flex h-full min-h-0 flex-col bg-card text-card-foreground"
+      className="flex h-full min-h-0 flex-col text-card-foreground"
       onValueChange={(value) => {
         if (value !== "preview") {
           onEditingChange(false);
@@ -331,8 +364,8 @@ function SplitReaderPane({
       }}
       value={tab.view}
     >
-      <div className="flex h-12 shrink-0 items-center gap-2 border-b border-border/70 bg-muted/30 px-2.5 sm:px-3">
-        <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full border border-border/80 bg-background/80 px-3 shadow-xs ring-1 ring-foreground/5">
+      <div className="flex h-14 shrink-0 items-center gap-2 px-3">
+        <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full bg-paper px-3 shadow-xs">
           <FileText
             className="size-4 shrink-0 text-[#03444A] dark:text-[#58D1E2]"
             aria-hidden="true"
@@ -371,7 +404,10 @@ function SplitReaderPane({
 
         {file ? (
           <div className="flex shrink-0 items-center gap-1.5">
-            <TabsList aria-label={`${label} view`} className="shrink-0">
+            <TabsList
+              aria-label={`${label} view`}
+              className="h-8 shrink-0 rounded-full bg-paper p-[3px] shadow-xs group-data-horizontal/tabs:h-8"
+            >
               <TabsTrigger aria-label="Preview" value="preview">
                 <BookOpen aria-hidden="true" />
                 <span className="hidden xl:inline">Preview</span>
@@ -401,7 +437,7 @@ function SplitReaderPane({
       </div>
 
       {tab.error ? (
-        <div className="shrink-0 border-b border-border/70 p-3">
+        <div className="shrink-0 px-3 pb-3">
           <Alert variant="destructive">
             <AlertCircle aria-hidden="true" />
             <AlertTitle>File not loaded</AlertTitle>
@@ -434,28 +470,33 @@ function SplitReaderPane({
             <div
               className={cn(
                 file
-                  ? "mx-auto w-full max-w-3xl px-5 py-8"
+                  ? cn(
+                      "w-full px-3 pb-28",
+                      file.kind === "screenplay" ? "mx-auto max-w-4xl" : PAPER,
+                    )
                   : "flex min-h-full w-full items-center justify-center p-6",
               )}
             >
               {file ? (
-                <DocumentPreview
-                  activeSentence={getSpeakingSentence(reader, tab.id)}
-                  activeSourceLine={getSpeakingLine(
-                    reader,
-                    tab.id,
-                    model.readAloudChunkLines,
-                  )}
-                  file={file}
-                  isEditing={isEditing}
-                  key={`${tab.id}:${isEditing ? "editing" : "reading"}`}
-                  onActiveHeadingChange={(headingId) =>
-                    updateTab(tab.id, { activeHeadingId: headingId })
-                  }
-                  onChange={(content) => onSourceChange(tab.id, content)}
-                />
+                <PaperSheet file={file}>
+                  <DocumentPreview
+                    activeSentence={getSpeakingSentence(reader, tab.id)}
+                    activeSourceLine={getSpeakingLine(
+                      reader,
+                      tab.id,
+                      model.readAloudChunkLines,
+                    )}
+                    file={file}
+                    isEditing={isEditing}
+                    key={`${tab.id}:${isEditing ? "editing" : "reading"}`}
+                    onActiveHeadingChange={(headingId) =>
+                      updateTab(tab.id, { activeHeadingId: headingId })
+                    }
+                    onChange={(content) => onSourceChange(tab.id, content)}
+                  />
+                </PaperSheet>
               ) : (
-                <div className="max-w-sm rounded-lg border border-dashed p-6 text-center">
+                <div className="max-w-sm rounded-3xl bg-paper p-6 text-center shadow-paper">
                   <p className="text-sm font-medium">No document in this tab</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Select the tab from the tab strip to open or paste markdown.
@@ -554,12 +595,7 @@ function ScreenplayEditor({
 }) {
   return (
     <div className="flex h-full min-h-0">
-      <div
-        className={cn(
-          "min-w-0 flex-1",
-          showLivePreview && "md:border-r md:border-border/70",
-        )}
-      >
+      <div className={cn("min-w-0 flex-1", showLivePreview && "md:pr-1.5")}>
         <SourceView
           content={content}
           label="Editable Fountain screenplay"
@@ -568,7 +604,7 @@ function ScreenplayEditor({
       </div>
       {showLivePreview ? (
         <ScrollArea className="hidden h-full min-w-0 flex-1 md:block">
-          <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8">
+          <div className="mx-auto w-full max-w-3xl px-3 pt-3 pb-36 sm:px-6 sm:pt-6 sm:pb-28">
             <ScreenplayPreview
               activeSentence={activeSentence}
               activeSourceLine={activeSourceLine}

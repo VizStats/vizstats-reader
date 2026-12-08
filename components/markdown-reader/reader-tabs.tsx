@@ -355,7 +355,7 @@ export function ReaderTabs({
   }
 
   return (
-    <div className={cn("flex items-end gap-1 px-2.5 pt-2 sm:px-3", className)}>
+    <div className={cn("flex items-end gap-1 px-3 pt-2 sm:px-4", className)}>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
@@ -381,7 +381,7 @@ export function ReaderTabs({
           <div
             ref={tabListRef}
             aria-label="Reader tabs"
-            className="flex min-w-0 items-end gap-0.5 overflow-x-auto scrollbar-hide"
+            className="flex min-w-0 items-end gap-0.5 overflow-x-auto px-3 scrollbar-hide"
             role="tablist"
           >
             {tabs.map((tab, index) => {
@@ -455,26 +455,28 @@ export function ReaderTabs({
                     <div
                       ref={isActive ? activeTabRef : undefined}
                       className={cn(
-                        "group relative flex min-w-24 max-w-56 -translate-y-0.5 flex-[1_1_14rem] items-center rounded-t-lg border border-b-0 text-xs transition",
+                        "group relative flex min-w-24 max-w-56 flex-[1_1_14rem] items-center text-xs",
                         isActive
                           ? cn(
-                              "z-10 text-foreground -mb-px translate-y-0 pb-px shadow-[0_-1px_2px_rgba(0,0,0,0.04)] bg-card",
-                              tabGroup
-                                ? TAB_GROUP_ACTIVE_BORDER_CLASSES[tabGroup.color]
-                                : "border-border/70",
+                              // The open tab runs into the canvas below it.
+                              "reader-linked-tab z-10 pb-1 font-medium text-foreground",
+                              tabGroup &&
+                                cn(
+                                  "border-t-2",
+                                  TAB_GROUP_ACTIVE_BORDER_CLASSES[tabGroup.color],
+                                ),
                             )
                           : cn(
-                              "text-muted-foreground hover:text-foreground",
+                              "mb-1 rounded-xl text-muted-foreground transition-colors hover:text-foreground",
                               tabGroup
                                 ? cn(
-                                    "border-x-0 border-t-0 border-b translate-y-0",
+                                    "rounded-b-none border-b-2",
                                     TAB_GROUP_INACTIVE_BORDER_CLASSES[
                                       tabGroup.color
                                     ],
                                     TAB_GROUP_TAB_TINT_CLASSES[tabGroup.color],
                                   )
-                                : "bg-card/80 hover:bg-background/60",
-                              !tabGroup && "border-none",
+                                : "hover:bg-surface",
                             ),
                         tabGroup && "-ml-0.5",
                         draggedTabId === tab.id && "opacity-45",
@@ -526,7 +528,7 @@ export function ReaderTabs({
               render={
                 <Button
                   aria-label="New reader tab"
-                  className="mb-1 size-7 shrink-0 rounded-md text-muted-foreground hover:text-foreground"
+                  className="mb-1 size-7 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
                   onClick={onNewTab}
                   size="icon-sm"
                   type="button"

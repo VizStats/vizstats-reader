@@ -42,98 +42,114 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-canvas: var(--canvas);
+  --color-paper: var(--paper);
+  --shadow-paper: var(--paper-shadow);
+  --shadow-overlay: var(--overlay-shadow);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
 }
 
 :root {
+  /* The studio's four colours stay for links, the read-aloud bar and the
+     screenplay. The rest of the palette is VizStats Studio's: neutral greys,
+     solid surfaces with no outline, a grey canvas the document lies on as
+     paper, and one soft shadow for every floating layer. */
   --core-charcoal: #181a1b;
   --core-deep-teal: #03444a;
   --core-teal: #58d1e2;
   --core-mid-gray: #8ea8ac;
-  --background: color-mix(in srgb, var(--core-mid-gray) 8%, white);
-  --foreground: var(--core-charcoal);
-  --card: #ffffff;
-  --card-foreground: var(--core-charcoal);
-  --popover: #ffffff;
-  --popover-foreground: var(--core-charcoal);
-  --primary: var(--core-deep-teal);
-  --primary-foreground: #ffffff;
-  --secondary: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --secondary-foreground: var(--core-charcoal);
-  --muted: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --muted-foreground: color-mix(
-    in srgb,
-    var(--core-mid-gray) 45%,
-    var(--core-charcoal)
-  );
-  --accent: color-mix(in srgb, var(--core-teal) 12%, white);
-  --accent-foreground: var(--core-deep-teal);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: color-mix(in srgb, var(--core-mid-gray) 42%, white);
-  --input: color-mix(in srgb, var(--core-mid-gray) 50%, white);
-  --ring: var(--core-teal);
-  --chart-1: var(--core-teal);
-  --chart-2: var(--core-deep-teal);
-  --chart-3: var(--core-mid-gray);
-  --chart-4: var(--core-charcoal);
-  --chart-5: color-mix(in srgb, var(--core-teal) 52%, var(--core-deep-teal));
-  --radius: 1rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: var(--core-charcoal);
-  --sidebar-primary: var(--core-deep-teal);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: color-mix(in srgb, var(--core-mid-gray) 12%, white);
-  --sidebar-accent-foreground: var(--core-deep-teal);
-  --sidebar-border: color-mix(in srgb, var(--core-mid-gray) 42%, white);
-  --sidebar-ring: var(--core-teal);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --surface: oklch(0.97 0 0);
+  --surface-hover: oklch(0.948 0 0);
+  --canvas: oklch(0.955 0 0);
+  --paper: oklch(1 0 0);
+  --paper-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05), 0 24px 48px -28px rgb(0 0 0 / 0.4);
+  --overlay-shadow:
+    0 0 0 1px oklch(0 0 0 / 6%), 0 18px 44px -14px oklch(0 0 0 / 24%),
+    0 4px 12px -4px oklch(0 0 0 / 8%);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.52 0.105 223.128);
+  --primary-foreground: oklch(0.984 0.019 200.873);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.865 0.127 207.078);
+  --chart-2: oklch(0.715 0.143 215.221);
+  --chart-3: oklch(0.609 0.126 221.723);
+  --chart-4: oklch(0.52 0.105 223.128);
+  --chart-5: oklch(0.45 0.085 224.283);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.609 0.126 221.723);
+  --sidebar-primary-foreground: oklch(0.984 0.019 200.873);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  --background: var(--core-charcoal);
-  --foreground: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --card: color-mix(in srgb, var(--core-mid-gray) 6%, var(--core-charcoal));
-  --card-foreground: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --popover: color-mix(in srgb, var(--core-mid-gray) 8%, var(--core-charcoal));
-  --popover-foreground: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --primary: var(--core-teal);
-  --primary-foreground: var(--core-charcoal);
-  --secondary: color-mix(
-    in srgb,
-    var(--core-mid-gray) 18%,
-    var(--core-charcoal)
-  );
-  --secondary-foreground: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --muted: color-mix(in srgb, var(--core-mid-gray) 16%, var(--core-charcoal));
-  --muted-foreground: var(--core-mid-gray);
-  --accent: color-mix(in srgb, var(--core-mid-gray) 12%, var(--core-charcoal));
-  --accent-foreground: var(--core-teal);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --surface: oklch(0.205 0 0);
+  --surface-hover: oklch(0.235 0 0);
+  --canvas: oklch(0.185 0 0);
+  --paper: oklch(0.235 0 0);
+  --paper-shadow:
+    0 1px 2px rgb(0 0 0 / 0.25), 0 24px 48px -28px rgb(0 0 0 / 0.7);
+  --overlay-shadow:
+    0 0 0 1px oklch(1 0 0 / 8%), 0 22px 52px -12px oklch(0 0 0 / 70%),
+    0 4px 14px -4px oklch(0 0 0 / 45%);
+  --popover: oklch(0.235 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.45 0.085 224.283);
+  --primary-foreground: oklch(0.984 0.019 200.873);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.371 0 0);
+  --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: color-mix(in srgb, var(--core-mid-gray) 22%, transparent);
-  --input: color-mix(in srgb, var(--core-mid-gray) 28%, transparent);
-  --ring: var(--core-teal);
-  --chart-1: var(--core-teal);
-  --chart-2: var(--core-mid-gray);
-  --chart-3: color-mix(in srgb, var(--core-teal) 28%, var(--core-mid-gray));
-  --chart-4: var(--core-deep-teal);
-  --chart-5: color-mix(in srgb, var(--core-mid-gray) 55%, white);
-  --sidebar: color-mix(in srgb, var(--core-mid-gray) 6%, var(--core-charcoal));
-  --sidebar-foreground: color-mix(in srgb, var(--core-mid-gray) 18%, white);
-  --sidebar-primary: var(--core-teal);
-  --sidebar-primary-foreground: var(--core-charcoal);
-  --sidebar-accent: color-mix(
-    in srgb,
-    var(--core-mid-gray) 12%,
-    var(--core-charcoal)
-  );
-  --sidebar-accent-foreground: var(--core-teal);
-  --sidebar-border: color-mix(in srgb, var(--core-mid-gray) 22%, transparent);
-  --sidebar-ring: var(--core-teal);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.865 0.127 207.078);
+  --chart-2: oklch(0.715 0.143 215.221);
+  --chart-3: oklch(0.609 0.126 221.723);
+  --chart-4: oklch(0.52 0.105 223.128);
+  --chart-5: oklch(0.45 0.085 224.283);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.715 0.143 215.221);
+  --sidebar-primary-foreground: oklch(0.302 0.056 229.695);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
@@ -150,31 +166,51 @@
 
 @layer components {
   .core-app-shell {
-    background:
-      radial-gradient(
-        circle at top left,
-        color-mix(in srgb, var(--core-teal) 12%, transparent),
-        transparent 28rem
-      ),
-      linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--core-mid-gray) 8%, white),
-        #ffffff
-      );
+    background: var(--background);
   }
 
-  .dark .core-app-shell {
-    background:
-      radial-gradient(
-        circle at top left,
-        color-mix(in srgb, var(--core-teal) 6%, transparent),
-        transparent 28rem
-      ),
-      linear-gradient(
-        135deg,
-        var(--core-charcoal),
-        color-mix(in srgb, var(--core-mid-gray) 8%, var(--core-charcoal))
-      );
+  /* Every menu, popover and floating bar shares one lifted surface. */
+  .overlay-surface {
+    background: var(--popover);
+    box-shadow: var(--overlay-shadow);
+    color: var(--popover-foreground);
+  }
+
+  /* The open tab takes the canvas's grey and runs into it with two inward
+     curves at its foot, as Studio joins a rail's open item to its panel
+     (linked-tab), so the tab and the document read as one piece. */
+  .reader-linked-tab {
+    --tab-r: 0.75rem;
+    background-color: var(--canvas);
+    border-radius: var(--tab-r) var(--tab-r) 0 0;
+  }
+
+  .reader-linked-tab::before,
+  .reader-linked-tab::after {
+    bottom: 0;
+    content: "";
+    height: var(--tab-r);
+    pointer-events: none;
+    position: absolute;
+    width: var(--tab-r);
+  }
+
+  .reader-linked-tab::before {
+    background: radial-gradient(
+      circle at 0 0,
+      transparent calc(var(--tab-r) - 0.5px),
+      var(--canvas) var(--tab-r)
+    );
+    right: 100%;
+  }
+
+  .reader-linked-tab::after {
+    background: radial-gradient(
+      circle at 100% 0,
+      transparent calc(var(--tab-r) - 0.5px),
+      var(--canvas) var(--tab-r)
+    );
+    left: 100%;
   }
 
   .markdown-preview {
@@ -194,22 +230,27 @@
   .markdown-preview h5,
   .markdown-preview h6 {
     color: var(--foreground);
-    font-weight: 700;
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     line-height: 1.2;
     scroll-margin-top: 1.5rem;
   }
 
+  /* Space sets a heading apart, never a rule under it. */
   .markdown-preview h1 {
-    border-bottom: 1px solid var(--border);
-    font-size: 2.5rem;
-    padding-bottom: 0.8rem;
+    font-size: 2.4rem;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
   }
 
   .markdown-preview h2 {
-    border-bottom: 1px solid var(--border);
-    font-size: 1.75rem;
-    padding-bottom: 0.55rem;
+    font-size: 1.65rem;
+    letter-spacing: -0.02em;
+  }
+
+  .markdown-preview > * + h2,
+  .markdown-preview > * + h3 {
+    margin-top: 2.25rem;
   }
 
   @media (max-width: 640px) {
@@ -301,10 +342,12 @@
   }
 
   .markdown-preview blockquote {
-    border-left: 4px solid var(--core-teal);
-    color: var(--muted-foreground);
+    background: var(--surface);
+    border-left: 3px solid var(--core-teal);
+    border-radius: 0 0.875rem 0.875rem 0;
+    color: color-mix(in oklch, var(--foreground), var(--muted-foreground) 35%);
     margin-left: 0;
-    padding: 0.25rem 0 0.25rem 1rem;
+    padding: 0.85rem 1.1rem;
   }
 
   .markdown-preview hr {
@@ -314,28 +357,36 @@
   }
 
   .markdown-preview :not(pre) > code {
-    background: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 0.35rem;
+    background: var(--surface);
+    border-radius: 0.375rem;
     color: var(--foreground);
     font-family: var(--font-mono);
     font-size: 0.86em;
-    padding: 0.1rem 0.32rem;
+    padding: 0.12rem 0.38rem;
   }
 
   .markdown-preview figure {
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
+    background: var(--core-charcoal);
+    border-radius: 0.875rem;
     overflow: hidden;
   }
 
   .markdown-preview figcaption {
-    background: var(--muted);
-    border-bottom: 1px solid var(--border);
-    color: var(--muted-foreground);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    color: rgb(255 255 255 / 0.55);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    padding: 0.45rem 0.75rem;
+    padding: 0.55rem 1rem;
+  }
+
+  /* A diagram lies on a soft tile of its own, its caption quiet above it. */
+  .markdown-preview figure.mermaid-figure {
+    background: var(--surface);
+  }
+
+  .markdown-preview .mermaid-figure figcaption {
+    border-bottom: 0;
+    color: var(--muted-foreground);
   }
 
   .markdown-preview pre {
@@ -345,7 +396,7 @@
     font-size: 0.85rem;
     line-height: 1.65;
     overflow-x: auto;
-    padding: 1rem;
+    padding: 1rem 1.1rem;
   }
 
   .markdown-preview .mermaid-caption {
@@ -362,7 +413,7 @@
   }
 
   .markdown-preview .mermaid-diagram {
-    background: var(--card);
+    background: transparent;
     overflow-x: auto;
     padding: 1.5rem 1rem;
   }
@@ -422,7 +473,7 @@
   }
 
   .markdown-preview img {
-    border-radius: 0.5rem;
+    border-radius: 0.875rem;
     display: block;
     height: auto;
     max-width: 100%;
@@ -459,27 +510,47 @@
     padding: 0.1rem 0.35rem;
   }
 
+  /* A table is a soft sheet: a grey head, rows apart by a faint line, no
+     grid. */
   .markdown-preview .table-wrap {
     overflow-x: auto;
   }
 
   .markdown-preview table {
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.94em;
     min-width: 100%;
   }
 
   .markdown-preview th,
   .markdown-preview td {
-    border: 1px solid var(--border);
-    padding: 0.65rem 0.75rem;
+    padding: 0.65rem 0.9rem;
     text-align: left;
     vertical-align: top;
   }
 
+  .markdown-preview td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .markdown-preview tr:last-child > td {
+    border-bottom: 0;
+  }
+
   .markdown-preview th {
-    background: var(--muted);
-    color: var(--foreground);
-    font-weight: 650;
+    background: var(--surface);
+    color: var(--muted-foreground);
+    font-size: 0.85em;
+    font-weight: 500;
+  }
+
+  .markdown-preview th:first-child {
+    border-radius: 0.75rem 0 0 0.75rem;
+  }
+
+  .markdown-preview th:last-child {
+    border-radius: 0 0.75rem 0.75rem 0;
   }
 
   .markdown-preview td {
@@ -513,7 +584,7 @@
      reading column. The body is the 60-character measure between the 1.5in
      and 1in margins, and cue and dialogue indents are shares of it. */
   .screenplay-preview {
-    --screenplay-paper: var(--card);
+    --screenplay-paper: var(--paper);
     color: var(--foreground);
     container-type: inline-size;
     display: grid;
@@ -523,23 +594,12 @@
     gap: 1.5rem;
   }
 
-  .dark .screenplay-preview {
-    --screenplay-paper: color-mix(
-      in srgb,
-      var(--core-mid-gray) 12%,
-      var(--core-charcoal)
-    );
-  }
-
   /* The edge is a shadow, not a border, so the body keeps its full 60
      characters. */
   .screenplay-page {
     background: var(--screenplay-paper);
-    border-radius: 2px;
-    box-shadow:
-      0 0 0 1px var(--border),
-      0 1px 2px color-mix(in srgb, var(--core-charcoal) 6%, transparent),
-      0 12px 28px -18px color-mix(in srgb, var(--core-charcoal) 35%, transparent);
+    border-radius: 4px;
+    box-shadow: var(--paper-shadow);
     font-size: clamp(10px, 100cqi / 51, 16px);
     line-height: 1;
     margin-inline: auto;

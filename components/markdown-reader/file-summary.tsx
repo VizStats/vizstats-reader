@@ -3,7 +3,6 @@
 import { Clapperboard, FileText, PanelLeftClose } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -25,7 +24,7 @@ export function FileSummary({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-md border bg-muted text-muted-foreground">
+        <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary dark:bg-primary/25 dark:text-[#58D1E2]">
           {file.kind === "screenplay" ? (
             <Clapperboard className="size-5" aria-hidden="true" />
           ) : (
@@ -36,7 +35,7 @@ export function FileSummary({
           <p className="truncate text-sm font-semibold" title={file.name}>
             {file.name}
           </p>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
             {file.kind === "screenplay" && hasFinalDraftExtension(file.name)
               ? // A Final Draft script holds converted Fountain, whose size
                 // means nothing to the writer; where it came from does.
@@ -61,6 +60,7 @@ export function FileSummary({
               <Button
                 aria-label="Collapse sidebar"
                 aria-expanded="true"
+                className="rounded-full text-muted-foreground hover:text-foreground"
                 onClick={onCollapse}
                 size="icon-sm"
                 type="button"
@@ -74,22 +74,18 @@ export function FileSummary({
         </Tooltip>
       </div>
 
-      <Separator />
-
-      <dl className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch text-center">
+      {/* The document's numbers sit on one soft tile, apart by space. */}
+      <dl className="grid grid-cols-3 rounded-2xl bg-paper py-2.5 shadow-xs">
         {file.kind === "screenplay" ? (
           // A screenplay page runs about a minute of screen time.
           <>
             <Stat label="Pages" value={(stats.pages ?? 0).toLocaleString()} />
-            <Separator orientation="vertical" />
             <Stat label="Scenes" value={(stats.scenes ?? 0).toLocaleString()} />
-            <Separator orientation="vertical" />
             <Stat label="Runtime" value={formatRuntime(stats.pages ?? 0)} />
           </>
         ) : (
           <>
             <Stat label="Words" value={stats.words.toLocaleString()} />
-            <Separator orientation="vertical" />
             <Stat
               label={file.kind === "pdf" ? "Pages" : "Lines"}
               value={(file.kind === "pdf"
@@ -97,7 +93,6 @@ export function FileSummary({
                 : stats.lines
               ).toLocaleString()}
             />
-            <Separator orientation="vertical" />
             <Stat label="Read" value={`${stats.readingMinutes}m`} />
           </>
         )}
@@ -114,11 +109,9 @@ function formatRuntime(minutes: number) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-2 py-1.5">
-      <dt className="text-[0.65rem] font-medium uppercase tracking-wide text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="mt-1 text-base font-semibold tabular-nums">{value}</dd>
+    <div className="flex flex-col-reverse items-center px-2">
+      <dt className="text-[11px] text-muted-foreground">{label}</dt>
+      <dd className="text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

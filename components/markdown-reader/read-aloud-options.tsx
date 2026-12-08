@@ -84,32 +84,6 @@ export function ReadAloudOptions({
 
   return (
     <>
-      <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
-        <label
-          className="text-xs font-medium text-muted-foreground"
-          htmlFor={rateControlId}
-        >
-          Speed
-        </label>
-        <input
-          aria-label="Reading speed"
-          className="h-1.5 w-20 accent-[#03444A] dark:accent-[#58D1E2]"
-          disabled={!canRead}
-          id={rateControlId}
-          max="1.5"
-          min="0.75"
-          onChange={(event) =>
-            reader.setRate(Number(event.currentTarget.value))
-          }
-          step="0.05"
-          type="range"
-          value={reader.rate}
-        />
-        <span className="w-9 text-right tabular-nums text-xs text-muted-foreground">
-          {reader.rate.toFixed(2).replace(/0$/, "")}x
-        </span>
-      </div>
-
       {sections.length > 0 ? (
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -152,10 +126,10 @@ export function ReadAloudOptions({
         <PopoverTrigger
           render={
             <Button
-              aria-label="Voice settings"
+              aria-label="Voice and speed"
               className="size-7 shrink-0 rounded-full"
               size="icon-sm"
-              title="Voice settings"
+              title="Voice and speed"
               type="button"
               variant="ghost"
             />
@@ -165,11 +139,41 @@ export function ReadAloudOptions({
         </PopoverTrigger>
         <PopoverContent align="end" className="w-80 gap-3">
           <PopoverHeader>
-            <PopoverTitle>Voice settings</PopoverTitle>
+            <PopoverTitle>Voice and speed</PopoverTitle>
             <PopoverDescription>
               Choose how the document is read aloud.
             </PopoverDescription>
           </PopoverHeader>
+
+          {/* Speed lives with the voice, so the dock keeps to the controls
+              used while listening. */}
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                className="text-xs font-medium text-muted-foreground"
+                htmlFor={rateControlId}
+              >
+                Speed
+              </label>
+              <span className="tabular-nums text-xs text-muted-foreground">
+                {reader.rate.toFixed(2).replace(/0$/, "")}x
+              </span>
+            </div>
+            <input
+              aria-label="Reading speed"
+              className="h-1.5 w-full accent-[#03444A] dark:accent-[#58D1E2]"
+              disabled={!canRead}
+              id={rateControlId}
+              max="1.5"
+              min="0.75"
+              onChange={(event) =>
+                reader.setRate(Number(event.currentTarget.value))
+              }
+              step="0.05"
+              type="range"
+              value={reader.rate}
+            />
+          </div>
 
           <div className="flex flex-col gap-1.5">
             <label

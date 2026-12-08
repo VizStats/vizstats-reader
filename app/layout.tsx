@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Courier_Prime, Geist, Geist_Mono, Inter } from "next/font/google";
+import { Courier_Prime, Geist, Geist_Mono, Outfit } from "next/font/google";
 import "@mdxeditor/editor/style.css";
 import "@/styles/globals.css";
 import "@/styles/markdown-editor.css";
@@ -8,7 +8,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// VizStats Studio's typeface, so the two tools read as one family.
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
 
 // Screenplays only, so it is not preloaded on every page.
 const courierPrime = Courier_Prime({
@@ -82,7 +83,7 @@ export default function RootLayout({
         geistMono.variable,
         courierPrime.variable,
         "font-sans",
-        inter.variable,
+        outfit.variable,
       )}
     >
       <body className="min-h-screen">

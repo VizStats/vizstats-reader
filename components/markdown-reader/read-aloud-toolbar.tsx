@@ -166,7 +166,7 @@ export function ReadAloudToolbar({
   return (
     <div
       className={cn(
-        "items-center gap-2 rounded-full border border-border/80 bg-background/70 py-1 pl-2.5 pr-1.5",
+        "items-center gap-1.5 rounded-full py-0.5 pl-2.5 pr-1",
         className,
       )}
     >
@@ -206,7 +206,7 @@ export function ReadAloudToolbar({
                       ? "Preparing voice"
                       : "Read preview aloud from selection"
               }
-              className="size-7 shrink-0 rounded-full"
+              className="size-8 shrink-0 rounded-full"
               disabled={!canRead || isLoading}
               onClick={
                 isPlaying
@@ -223,7 +223,7 @@ export function ReadAloudToolbar({
               }
               size="icon-sm"
               type="button"
-              variant={isPlaying ? "outline" : "default"}
+              variant={isPlaying ? "secondary" : "default"}
             />
           }
         >

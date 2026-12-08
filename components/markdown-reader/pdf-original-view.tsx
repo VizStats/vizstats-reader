@@ -161,15 +161,17 @@ export function PdfOriginalView({
   }, [availableWidth, documentVersion, pageNumber]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-muted/30">
-      <div className="flex h-12 shrink-0 items-center justify-center gap-2 border-b border-border/70 bg-background/80 px-3">
+    <div className="flex h-full min-h-0 flex-col">
+      {/* The page turner is a small pill over the canvas, like the dock. */}
+      <div className="overlay-surface mx-auto mt-3 flex h-10 w-fit shrink-0 items-center gap-1 rounded-full p-1 sm:mt-4">
         <Button
           aria-label="Previous PDF page"
           disabled={pageNumber <= 1 || isRendering}
           onClick={() => setPageNumber((current) => Math.max(1, current - 1))}
+          className="rounded-full"
           size="icon-sm"
           type="button"
-          variant="outline"
+          variant="ghost"
         >
           <ChevronLeft aria-hidden="true" />
         </Button>
@@ -185,9 +187,10 @@ export function PdfOriginalView({
           onClick={() =>
             setPageNumber((current) => Math.min(pageCount, current + 1))
           }
+          className="rounded-full"
           size="icon-sm"
           type="button"
-          variant="outline"
+          variant="ghost"
         >
           <ChevronRight aria-hidden="true" />
         </Button>
@@ -195,7 +198,7 @@ export function PdfOriginalView({
 
       <div
         ref={viewportRef}
-        className="relative min-h-0 flex-1 overflow-auto p-4 sm:p-6"
+        className="relative min-h-0 flex-1 overflow-auto px-3 pt-3 pb-36 sm:px-6 sm:pt-4 sm:pb-28"
       >
         {error ? (
           <Alert className="mx-auto max-w-lg" variant="destructive">
@@ -207,12 +210,12 @@ export function PdfOriginalView({
         <canvas
           ref={canvasRef}
           aria-label={`${name}, page ${pageNumber}`}
-          className="mx-auto block max-w-full bg-white shadow-lg"
+          className="mx-auto block max-w-full rounded-sm bg-white shadow-paper"
         />
 
         {isRendering && !error ? (
-          <div className="absolute inset-0 grid place-items-center bg-background/55">
-            <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground shadow-sm">
+          <div className="absolute inset-0 grid place-items-center bg-canvas/55">
+            <div className="overlay-surface flex items-center gap-2 rounded-full px-4 py-2 text-sm text-muted-foreground">
               <Spinner />
               Rendering page…
             </div>
