@@ -16,6 +16,10 @@ import {
 import { toast } from "sonner";
 
 import { CloudDocumentsDialog } from "@/components/cloud/cloud-documents-dialog";
+import {
+  SignInDialog,
+  type SignInRequest,
+} from "@/components/cloud/sign-in-dialog";
 import { useCloudAvailable } from "@/components/cloud/cloud-provider";
 import {
   AlertDialog,
@@ -111,6 +115,9 @@ function ConnectedCloudLayer({
   const updateDocument = useMutation(api.documents.update);
   const removeDocument = useMutation(api.documents.remove);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
+  const [signInRequest, setSignInRequest] = useState<
+    null | (SignInRequest & { tabId?: string })
+  >(null);
   const [pendingRemoval, setPendingRemoval] = useState<null | {
     id: string;
     name: string;
@@ -230,24 +237,19 @@ function ConnectedCloudLayer({
     [createDocument, upload, viewerId],
   );
 
-  const saveTab = useCallback(
+  // Saves a document while signed in. One already in this account's cloud
+  // is left alone; one linked under another account gets a copy here.
+  const saveSignedIn = useCallback(
     (tabId: string) => {
-      if (!isAuthenticated) {
-        try {
-          window.sessionStorage.setItem(PENDING_SAVE_KEY, tabId);
-        } catch {
-          // Without session storage the reader signs in; the save is asked again.
-        }
-
-        void signIn("google");
-        return;
-      }
-
       const file = getCurrentReaderState().tabs.find(
         (tab) => tab.id === tabId,
       )?.file;
 
-      if (!file || file.cloud || busyRef.current.has(tabId)) {
+      if (
+        !file ||
+        (file.cloud && file.cloud.owner === viewerId) ||
+        busyRef.current.has(tabId)
+      ) {
         return;
       }
 
@@ -267,14 +269,45 @@ function ConnectedCloudLayer({
         .catch(() => undefined)
         .finally(() => busyRef.current.delete(tabId));
     },
-    [
-      createFromFile,
-      getCurrentReaderState,
-      isAuthenticated,
-      patchTabFile,
-      signIn,
-    ],
+    [createFromFile, getCurrentReaderState, patchTabFile, viewerId],
   );
+
+  const saveTab = useCallback(
+    (tabId: string) => {
+      if (isAuthenticated) {
+        saveSignedIn(tabId);
+        return;
+      }
+
+      // Sign in first; the dialog says why before Google's page opens.
+      setSignInRequest({
+        documentName: getCurrentReaderState().tabs.find(
+          (tab) => tab.id === tabId,
+        )?.file?.name,
+        tabId,
+      });
+    },
+    [getCurrentReaderState, isAuthenticated, saveSignedIn],
+  );
+
+  // Leaves for Google's sign-in. A save that asked for it waits in this tab's
+  // session storage for the return.
+  const continueSignIn = useCallback(async () => {
+    if (signInRequest?.tabId) {
+      try {
+        window.sessionStorage.setItem(PENDING_SAVE_KEY, signInRequest.tabId);
+      } catch {
+        // Without session storage the reader signs in; the save is asked again.
+      }
+    }
+
+    try {
+      await signIn("google");
+    } catch (error) {
+      toast.error(errorMessage(error, "Couldn’t open Google’s sign-in."));
+      throw error;
+    }
+  }, [signIn, signInRequest]);
 
   // Finish a save that waited for signing in. Auth stays loading while the
   // code from Google is exchanged, so a page that loads signed out means the
@@ -305,9 +338,9 @@ function ConnectedCloudLayer({
     }
 
     if (pendingTabId) {
-      saveTab(pendingTabId);
+      saveSignedIn(pendingTabId);
     }
-  }, [isAuthenticated, isLoading, saveTab, viewerId]);
+  }, [isAuthenticated, isLoading, saveSignedIn, viewerId]);
 
   const pushTab = useCallback(
     async (tabId: string) => {
@@ -668,11 +701,11 @@ function ConnectedCloudLayer({
       openLibrary: () => setIsLibraryOpen(true),
       removeTab,
       saveTab,
-      signIn: () => void signIn("google"),
+      signIn: () => setSignInRequest({}),
       signOut: () => void signOut(),
       viewer: viewer ?? null,
     }),
-    [isAuthenticated, isLoading, removeTab, saveTab, signIn, signOut, viewer],
+    [isAuthenticated, isLoading, removeTab, saveTab, signOut, viewer],
   );
 
   return (
@@ -694,6 +727,16 @@ function ConnectedCloudLayer({
             ),
           )
         }
+      />
+
+      <SignInDialog
+        onContinue={continueSignIn}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSignInRequest(null);
+          }
+        }}
+        request={signInRequest}
       />
 
       <AlertDialog

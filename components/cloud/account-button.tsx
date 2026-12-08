@@ -48,7 +48,7 @@ export function AccountButton({
         size="sm"
         title="Sign in to keep documents in the cloud"
         type="button"
-        variant="outline"
+        variant="secondary"
       >
         <LogIn aria-hidden="true" />
         Sign in
