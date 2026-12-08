@@ -4,6 +4,7 @@ import { Fragment, useState, type DragEvent, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
 
 import { ModeToggle } from "@/components/mode-toggle";
+import { AccountButton } from "@/components/cloud/account-button";
 import { ReaderStorageMenu } from "@/components/markdown-reader/reader-storage-menu";
 import { ReaderTabGroupLabel } from "@/components/markdown-reader/reader-tab-group-label";
 import { ReaderTabTrigger } from "@/components/markdown-reader/reader-tab-trigger";
@@ -152,8 +153,7 @@ export function ReaderTabs({
     targetGroupId: string,
   ) {
     const movedGroupId =
-      draggedGroupId ||
-      event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
+      draggedGroupId || event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
 
     if (!movedGroupId || movedGroupId === targetGroupId) {
       return false;
@@ -201,8 +201,7 @@ export function ReaderTabs({
     targetGroupId: string,
   ) {
     const movedGroupId =
-      draggedGroupId ||
-      event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
+      draggedGroupId || event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
     const placement =
       groupDropTarget?.groupId === targetGroupId
         ? groupDropTarget.placement
@@ -240,8 +239,7 @@ export function ReaderTabs({
   ) {
     const targetTab = tabs.find((tab) => tab.id === targetTabId);
     const movedGroupId =
-      draggedGroupId ||
-      event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
+      draggedGroupId || event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
 
     if (
       movedGroupId &&
@@ -283,8 +281,7 @@ export function ReaderTabs({
   ) {
     const targetTab = tabs.find((tab) => tab.id === targetTabId);
     const movedGroupId =
-      draggedGroupId ||
-      event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
+      draggedGroupId || event.dataTransfer.getData(READER_GROUP_DRAG_TYPE);
 
     if (
       movedGroupId &&
@@ -434,13 +431,13 @@ export function ReaderTabs({
                         onDragStart={(event) =>
                           handleGroupDragStart(event, tabGroup.id)
                         }
-                        onDrop={(event) =>
-                          handleGroupDrop(event, tabGroup.id)
-                        }
+                        onDrop={(event) => handleGroupDrop(event, tabGroup.id)}
                         onMoveByKeyboard={(direction) =>
                           moveGroupByKeyboard(tabGroup.id, direction)
                         }
-                        onRename={(name) => onUpdateTabGroup(tabGroup.id, { name })}
+                        onRename={(name) =>
+                          onUpdateTabGroup(tabGroup.id, { name })
+                        }
                         onToggle={() => onToggleTabGroup(tabGroup.id)}
                         onUngroup={() => onUngroupTabs(tabGroup.id)}
                         tabCount={groupTabs.length}
@@ -460,7 +457,9 @@ export function ReaderTabs({
                               tabGroup &&
                                 cn(
                                   "border-t-2",
-                                  TAB_GROUP_ACTIVE_BORDER_CLASSES[tabGroup.color],
+                                  TAB_GROUP_ACTIVE_BORDER_CLASSES[
+                                    tabGroup.color
+                                  ],
                                 ),
                             )
                           : cn(
@@ -501,8 +500,12 @@ export function ReaderTabs({
                         onClose={() => onCloseTab(tab.id)}
                         onCreateGroup={() => onCreateTabGroup(tab.id)}
                         onDragEnd={resetDragState}
-                        onDragStart={(event) => handleTabDragStart(event, tab.id)}
-                        onKeyDown={(event) => handleTabKeyDown(event, tab, index)}
+                        onDragStart={(event) =>
+                          handleTabDragStart(event, tab.id)
+                        }
+                        onKeyDown={(event) =>
+                          handleTabKeyDown(event, tab, index)
+                        }
                         onMoveToGroup={(groupId) =>
                           onMoveTabToGroup(tab.id, groupId)
                         }
@@ -539,6 +542,8 @@ export function ReaderTabs({
           </Tooltip>
         </div>
       )}
+
+      {showAppControls ? <AccountButton /> : null}
 
       {/* Nothing is saved, and nothing can be cleared, until a tab holds a document. */}
       {showAppControls && tabs.some((tab) => tab.file) ? (

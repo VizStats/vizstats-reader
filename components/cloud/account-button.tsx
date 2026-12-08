@@ -1,0 +1,110 @@
+"use client";
+
+import { Cloud, LogIn, LogOut } from "lucide-react";
+
+import { useCloud } from "@/components/cloud/cloud-layer";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+
+/**
+ * Signing in, which only matters for documents kept in the cloud. Signed
+ * out it is a quiet sign-in button; signed in, the account's picture opens
+ * the cloud documents and signing out. Nothing shows in a build without a
+ * cloud.
+ */
+export function AccountButton({
+  className = "mb-0.5 size-9",
+}: {
+  className?: string;
+}) {
+  const cloud = useCloud();
+
+  if (!cloud || cloud.isLoading) {
+    return null;
+  }
+
+  if (!cloud.isSignedIn) {
+    return (
+      <Button
+        aria-label="Sign in to keep documents in the cloud"
+        className={cn("shrink-0 rounded-full", className)}
+        onClick={cloud.signIn}
+        size="icon-sm"
+        title="Sign in to keep documents in the cloud"
+        type="button"
+        variant="ghost"
+      >
+        <LogIn aria-hidden="true" />
+      </Button>
+    );
+  }
+
+  const { viewer } = cloud;
+  const label = viewer?.name ?? viewer?.email ?? "Your account";
+  const initial = label.trim().charAt(0).toUpperCase() || "?";
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            aria-label={`Account: ${label}`}
+            className={cn("shrink-0 rounded-full p-0", className)}
+            size="icon-sm"
+            title={label}
+            type="button"
+            variant="ghost"
+          />
+        }
+      >
+        {viewer?.image ? (
+          // A Google profile picture, from Google's own address.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            alt=""
+            className="size-6 rounded-full"
+            referrerPolicy="no-referrer"
+            src={viewer.image}
+          />
+        ) : (
+          <span className="grid size-6 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+            {initial}
+          </span>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-56">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate text-sm font-medium text-foreground">
+              {viewer?.name ?? "Signed in"}
+            </span>
+            {viewer?.email ? (
+              <span className="truncate text-xs font-normal">
+                {viewer.email}
+              </span>
+            ) : null}
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={cloud.openLibrary}>
+          <Cloud aria-hidden="true" />
+          Cloud documents…
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={cloud.signOut}>
+          <LogOut aria-hidden="true" />
+          Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

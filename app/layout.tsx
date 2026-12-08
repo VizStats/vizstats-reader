@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
+import { CloudProvider } from "@/components/cloud/cloud-provider";
 
 // VizStats Studio's typeface, so the two tools read as one family.
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-sans" });
@@ -32,7 +33,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "VizStats Reader",
   description:
-    "Read Markdown, PDFs, screenplays and diagrams in your browser. Nothing is uploaded.",
+    "Read Markdown, PDFs, screenplays and diagrams in your browser. Only what you save to the cloud leaves it.",
   icons: {
     icon: [
       // Theme-aware SVG favicon (preferred by modern browsers).
@@ -61,9 +62,7 @@ export const metadata: Metadata = {
       },
     ],
     shortcut: [{ url: "/assets/icon.png", type: "image/png" }],
-    apple: [
-      { url: "/assets/icon.png", sizes: "512x399", type: "image/png" },
-    ],
+    apple: [{ url: "/assets/icon.png", sizes: "512x399", type: "image/png" }],
   },
 };
 
@@ -86,17 +85,19 @@ export default function RootLayout({
         outfit.variable,
       )}
     >
-      <body className="min-h-screen">
+      <body className="min-h-dvh">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>
-            {children}
-            <Toaster />
-          </TooltipProvider>
+          <CloudProvider>
+            <TooltipProvider>
+              {children}
+              <Toaster />
+            </TooltipProvider>
+          </CloudProvider>
         </ThemeProvider>
       </body>
     </html>

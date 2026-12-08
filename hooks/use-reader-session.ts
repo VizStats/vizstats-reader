@@ -2,10 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import {
-  createReaderTab,
-  reorderReaderTabs,
-} from "@/lib/markdown/document";
+import { createReaderTab, reorderReaderTabs } from "@/lib/markdown/document";
 import {
   clearReaderSession as clearReaderSessionStorage,
   isReaderPersistenceAvailable,
@@ -302,9 +299,7 @@ export function useReaderSession() {
       nextState = pruneEmptyTabGroups({
         ...nextState,
         tabs: nextState.tabs.map((tab) =>
-          tab.id === movedTabId
-            ? { ...tab, groupId: targetTab.groupId }
-            : tab,
+          tab.id === movedTabId ? { ...tab, groupId: targetTab.groupId } : tab,
         ),
       });
     }
@@ -363,6 +358,9 @@ function getReaderPersistenceSignature(state: ReaderState) {
           file.source,
           file.kind,
           file.kind === "pdf" ? file.pageCount : "",
+          file.cloud
+            ? `${file.cloud.id}:${file.cloud.owner}:${file.cloud.version}:${file.cloud.hash}`
+            : "",
         ].join("\u0000")
       : "";
 

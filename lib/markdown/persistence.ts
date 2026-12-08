@@ -1,3 +1,4 @@
+import { normalizeCloudLink } from "@/lib/cloud/link";
 import type {
   LoadedFile,
   ReaderState,
@@ -212,10 +213,7 @@ function getRememberedActiveTabId() {
 function applyRememberedActiveTab(state: ReaderState) {
   const activeTabId = getRememberedActiveTabId();
 
-  if (
-    !activeTabId ||
-    !state.tabs.some((tab) => tab.id === activeTabId)
-  ) {
+  if (!activeTabId || !state.tabs.some((tab) => tab.id === activeTabId)) {
     return state;
   }
 
@@ -368,6 +366,7 @@ function normalizeLoadedFile(value: unknown): LoadedFile | null {
     Number.isFinite(value.lastModified)
       ? value.lastModified
       : Date.now();
+  const cloud = normalizeCloudLink(value.cloud);
 
   if (value.kind === "pdf") {
     if (
@@ -381,6 +380,7 @@ function normalizeLoadedFile(value: unknown): LoadedFile | null {
     }
 
     return {
+      ...(cloud ? { cloud } : {}),
       content: value.content,
       kind: "pdf",
       lastModified,
@@ -394,6 +394,7 @@ function normalizeLoadedFile(value: unknown): LoadedFile | null {
 
   if (value.kind === "screenplay" || value.kind === "text") {
     return {
+      ...(cloud ? { cloud } : {}),
       content: value.content,
       kind: value.kind,
       lastModified,
@@ -404,6 +405,7 @@ function normalizeLoadedFile(value: unknown): LoadedFile | null {
   }
 
   return {
+    ...(cloud ? { cloud } : {}),
     content: value.content,
     kind: "markdown",
     lastModified,
@@ -413,7 +415,10 @@ function normalizeLoadedFile(value: unknown): LoadedFile | null {
   };
 }
 
-function normalizeReaderView(value: unknown, file: LoadedFile | null): ReaderView {
+function normalizeReaderView(
+  value: unknown,
+  file: LoadedFile | null,
+): ReaderView {
   if (!file) {
     return "preview";
   }
@@ -429,9 +434,7 @@ function isLoadedFileSource(value: unknown): value is LoadedFile["source"] {
   return value === "file" || value === "paste";
 }
 
-function isReaderTabGroupColor(
-  value: unknown,
-): value is ReaderTabGroupColor {
+function isReaderTabGroupColor(value: unknown): value is ReaderTabGroupColor {
   return (
     value === "blue" ||
     value === "cyan" ||

@@ -86,24 +86,24 @@ export function PhoneDock({
     >
       {openPanel ? (
         <div
-          className="pointer-events-auto flex max-w-full origin-bottom-right animate-in duration-150 fade-in-0 zoom-in-95 slide-in-from-bottom-1 motion-reduce:animate-none"
+          className="pointer-events-auto flex max-w-full origin-bottom-right flex-col items-end gap-2 animate-in duration-150 fade-in-0 zoom-in-95 slide-in-from-bottom-1 motion-reduce:animate-none"
           id="phone-dock-panel"
         >
           {openPanel === "read" ? (
             readAloud
           ) : (
-            <div className="overlay-surface flex max-w-full items-center gap-0.5 rounded-full p-1">
+            <>
+              {/* The app's own controls get a pill of their own, so the
+                  document's actions keep the full width of a phone. */}
+              <div className="overlay-surface flex items-center gap-0.5 rounded-full p-1">
+                {appControls}
+              </div>
               {actions ? (
-                <>
+                <div className="overlay-surface flex max-w-full items-center gap-0.5 rounded-full p-1">
                   {actions}
-                  <span
-                    aria-hidden="true"
-                    className="mx-0.5 h-5 w-px shrink-0 bg-foreground/10"
-                  />
-                </>
+                </div>
               ) : null}
-              {appControls}
-            </div>
+            </>
           )}
         </div>
       ) : null}

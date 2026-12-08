@@ -111,8 +111,7 @@ export function PasteMarkdownDialog({
         <DialogHeader>
           <DialogTitle>Paste markdown</DialogTitle>
           <DialogDescription>
-            Paste or type markdown below. It stays in your browser — nothing is
-            uploaded.
+            Paste or type markdown below. It stays in your browser.
           </DialogDescription>
         </DialogHeader>
 

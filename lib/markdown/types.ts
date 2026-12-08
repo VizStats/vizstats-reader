@@ -1,3 +1,5 @@
+import type { CloudLink } from "@/lib/cloud/link";
+
 // `sourceLine` is the 1-based markdown line each block starts on — a stable key
 // shared with the react-markdown-rendered DOM (same remark parser), used to sync
 // the read-aloud highlight. Lists/tables also carry per-item/per-row lines so the
@@ -50,6 +52,8 @@ export type MarkdownBlock = { sourceLine: number } & (
 export type HeadingBlock = Extract<MarkdownBlock, { type: "heading" }>;
 
 type LoadedFileBase = {
+  // Set when the document is also kept in the cloud (lib/cloud/link.ts).
+  cloud?: CloudLink;
   content: string;
   lastModified: number;
   name: string;

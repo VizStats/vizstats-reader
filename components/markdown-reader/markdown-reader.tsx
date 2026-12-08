@@ -29,6 +29,9 @@ import {
   RemoveDocumentButton,
 } from "@/components/markdown-reader/reader-view-controls";
 import { PhoneDock } from "@/components/markdown-reader/phone-dock";
+import { AccountButton } from "@/components/cloud/account-button";
+import { CloudLayer } from "@/components/cloud/cloud-layer";
+import { CloudMenuItems } from "@/components/cloud/cloud-menu-items";
 import { ReaderStorageMenu } from "@/components/markdown-reader/reader-storage-menu";
 import { TextSizeControl } from "@/components/markdown-reader/text-size-control";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -580,7 +583,9 @@ export function MarkdownReader() {
           onDownload={downloadDocument}
           onOpenFile={openFilePicker}
           onPaste={() => setIsPasteDialogOpen(true)}
-        />
+        >
+          <CloudMenuItems file={file} tabId={activeTab.id} />
+        </DocumentActionsMenu>
         <RemoveDocumentButton onRemove={resetReader} />
       </div>
     </>
@@ -588,10 +593,12 @@ export function MarkdownReader() {
   const dock = isPhone ? (
     <PhoneDock
       actions={documentActions}
-      // On a phone storage and theme leave the tab strip for the dock, after
-      // the document's own actions; nothing is saved until a tab holds one.
+      // On a phone the account, storage and theme leave the tab strip for the
+      // dock, above the document's own actions; nothing is saved until a tab
+      // holds one.
       appControls={
         <>
+          <AccountButton className="size-8 rounded-full" />
           {readerState.tabs.some((tab) => tab.file) ? (
             <ReaderStorageMenu
               className="size-8 rounded-full"
@@ -630,108 +637,132 @@ export function MarkdownReader() {
   );
 
   return (
-    <main
-      className="core-app-shell flex h-screen flex-col overflow-hidden text-foreground"
-      onDragEnter={handleDragEnter}
-      onDragLeave={handleDragLeave}
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-      onPaste={handlePaste}
-      // Every document view sizes its text from this one scale.
-      style={{ "--reader-text-scale": textSize } as CSSProperties}
+    <CloudLayer
+      commitReaderState={commitReaderState}
+      getCurrentReaderState={getCurrentReaderState}
+      readerState={readerState}
     >
-      {isDragging ? (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
-          <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[#58D1E2] bg-[#58D1E2]/12 px-10 py-8 text-center text-[#03444A] shadow-lg dark:text-[#58D1E2]">
-            <Upload className="size-8" aria-hidden="true" />
-            <p className="text-base font-semibold">Drop files to open</p>
-            <p className="text-sm text-muted-foreground">
-              Each file opens in its own tab
-            </p>
-          </div>
-        </div>
-      ) : null}
-
-      <Tabs
-        className="flex min-h-0 flex-1 flex-col gap-0"
-        onValueChange={(value) => {
-          if (value !== "preview") {
-            setTabEditing(activeTab.id, false);
-          }
-
-          updateTab(activeTab.id, {
-            view: getReaderViewForValue(value, file),
-          });
-        }}
-        value={documentView}
+      {/* The visible height (dvh), not 100vh: Safari's 100vh is the height
+          with its toolbars hidden, which pushes the dock off the bottom
+          while they show. */}
+      <main
+        className="core-app-shell flex h-dvh flex-col overflow-hidden text-foreground"
+        onDragEnter={handleDragEnter}
+        onDragLeave={handleDragLeave}
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
+        onPaste={handlePaste}
+        // Every document view sizes its text from this one scale.
+        style={{ "--reader-text-scale": textSize } as CSSProperties}
       >
-        {/* The tab strip sits on the page; the open tab runs into the canvas
-            under it. */}
-        <div className="shrink-0">
-          <ReaderTabs
-            activeTabId={readerState.activeTabId}
-            groups={readerState.groups}
-            onClearSession={handleClearReaderSession}
-            onCloseTab={closeTab}
-            onCreateTabGroup={createTabGroup}
-            onMoveTabToGroup={moveTabIntoGroup}
-            onNewTab={createNewTab}
-            onReorderTab={reorderTabs}
-            onReorderTabGroup={reorderGroups}
-            onRenameTab={renameDocument}
-            onSelectTab={selectTab}
-            onToggleTabGroup={toggleTabGroup}
-            onUngroupTabs={removeTabGroup}
-            onUpdateTabGroup={changeTabGroup}
-            persistenceStatus={persistenceStatus}
-            showAppControls={!isPhone}
-            tabs={readerState.tabs}
-          />
-        </div>
+        {isDragging ? (
+          <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm">
+            <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-[#58D1E2] bg-[#58D1E2]/12 px-10 py-8 text-center text-[#03444A] shadow-lg dark:text-[#58D1E2]">
+              <Upload className="size-8" aria-hidden="true" />
+              <p className="text-base font-semibold">Drop files to open</p>
+              <p className="text-sm text-muted-foreground">
+                Each file opens in its own tab
+              </p>
+            </div>
+          </div>
+        ) : null}
 
-        <input
-          ref={inputRef}
-          className="sr-only"
-          disabled={Boolean(importProgress)}
-          multiple
-          onChange={(event) => {
-            const files = event.currentTarget.files;
-
-            if (files && files.length > 0) {
-              void openFiles(Array.from(files));
+        <Tabs
+          className="flex min-h-0 flex-1 flex-col gap-0"
+          onValueChange={(value) => {
+            if (value !== "preview") {
+              setTabEditing(activeTab.id, false);
             }
-          }}
-          type="file"
-        />
 
-        {/* The canvas: a soft grey panel inset in the window that the
-            document lies on, with the dock floating over its foot. A phone
-            gives it the whole width, with no window margin around it. */}
-        <div className="relative flex min-h-0 flex-1 overflow-hidden bg-canvas sm:mx-2 sm:mb-2 sm:rounded-2xl">
-          {persistenceStatus === "restoring" ? (
-            <SessionRestoring />
-          ) : splitTab ? (
-            <>
-              <SplitReaderView
-                activeTabId={activeTab.id}
-                className="hidden lg:flex"
-                editingTabIds={editingTabIds}
-                onEditingChange={setTabEditing}
-                onSelectSplitTab={setSplitTabId}
-                onSourceChange={editTabContent}
-                primaryTab={activeTab}
-                reader={reader}
-                secondaryTab={splitTab}
-                tabs={readerState.tabs}
-                updateTab={updateTab}
-              />
-              {dock}
+            updateTab(activeTab.id, {
+              view: getReaderViewForValue(value, file),
+            });
+          }}
+          value={documentView}
+        >
+          {/* The tab strip sits on the page; the open tab runs into the canvas
+              under it. */}
+          <div className="shrink-0">
+            <ReaderTabs
+              activeTabId={readerState.activeTabId}
+              groups={readerState.groups}
+              onClearSession={handleClearReaderSession}
+              onCloseTab={closeTab}
+              onCreateTabGroup={createTabGroup}
+              onMoveTabToGroup={moveTabIntoGroup}
+              onNewTab={createNewTab}
+              onReorderTab={reorderTabs}
+              onReorderTabGroup={reorderGroups}
+              onRenameTab={renameDocument}
+              onSelectTab={selectTab}
+              onToggleTabGroup={toggleTabGroup}
+              onUngroupTabs={removeTabGroup}
+              onUpdateTabGroup={changeTabGroup}
+              persistenceStatus={persistenceStatus}
+              showAppControls={!isPhone}
+              tabs={readerState.tabs}
+            />
+          </div>
+
+          <input
+            ref={inputRef}
+            className="sr-only"
+            disabled={Boolean(importProgress)}
+            multiple
+            onChange={(event) => {
+              const files = event.currentTarget.files;
+
+              if (files && files.length > 0) {
+                void openFiles(Array.from(files));
+              }
+            }}
+            type="file"
+          />
+
+          {/* The canvas: a soft grey panel inset in the window that the
+              document lies on, with the dock floating over its foot. A phone
+              gives it the whole width, with no window margin around it. */}
+          <div className="relative flex min-h-0 flex-1 overflow-hidden bg-canvas sm:mx-2 sm:mb-2 sm:rounded-2xl">
+            {persistenceStatus === "restoring" ? (
+              <SessionRestoring />
+            ) : splitTab ? (
+              <>
+                <SplitReaderView
+                  activeTabId={activeTab.id}
+                  className="hidden lg:flex"
+                  editingTabIds={editingTabIds}
+                  onEditingChange={setTabEditing}
+                  onSelectSplitTab={setSplitTabId}
+                  onSourceChange={editTabContent}
+                  primaryTab={activeTab}
+                  reader={reader}
+                  secondaryTab={splitTab}
+                  tabs={readerState.tabs}
+                  updateTab={updateTab}
+                />
+                {dock}
+                <SingleReaderView
+                  activeModel={activeModel}
+                  activeTab={activeTab}
+                  className="flex lg:hidden"
+                  handlePaste={handlePaste}
+                  isEditing={false}
+                  isDragging={isDragging}
+                  onChooseFile={openFilePicker}
+                  onOpenPaste={() => setIsPasteDialogOpen(true)}
+                  onSourceChange={editTabContent}
+                  reader={reader}
+                  updateTab={updateTab}
+                />
+              </>
+            ) : (
               <SingleReaderView
                 activeModel={activeModel}
                 activeTab={activeTab}
-                className="flex lg:hidden"
+                className="flex"
+                dock={dock}
                 handlePaste={handlePaste}
-                isEditing={false}
+                isEditing={editingTabIds.has(activeTab.id)}
                 isDragging={isDragging}
                 onChooseFile={openFilePicker}
                 onOpenPaste={() => setIsPasteDialogOpen(true)}
@@ -739,43 +770,28 @@ export function MarkdownReader() {
                 reader={reader}
                 updateTab={updateTab}
               />
-            </>
-          ) : (
-            <SingleReaderView
-              activeModel={activeModel}
-              activeTab={activeTab}
-              className="flex"
-              dock={dock}
-              handlePaste={handlePaste}
-              isEditing={editingTabIds.has(activeTab.id)}
-              isDragging={isDragging}
-              onChooseFile={openFilePicker}
-              onOpenPaste={() => setIsPasteDialogOpen(true)}
-              onSourceChange={editTabContent}
-              reader={reader}
-              updateTab={updateTab}
-            />
-          )}
-        </div>
-      </Tabs>
+            )}
+          </div>
+        </Tabs>
 
-      {importProgress ? (
-        <DocumentImportOverlay
-          onCancel={cancelImport}
-          progress={importProgress}
+        {importProgress ? (
+          <DocumentImportOverlay
+            onCancel={cancelImport}
+            progress={importProgress}
+          />
+        ) : null}
+
+        {file?.kind === "screenplay" ? (
+          <ScreenplayPrint content={file.content} name={file.name} />
+        ) : null}
+
+        <PasteMarkdownDialog
+          onImport={(text) => loadMarkdownText(text, activeTab.id)}
+          onOpenChange={setIsPasteDialogOpen}
+          open={isPasteDialogOpen}
         />
-      ) : null}
-
-      {file?.kind === "screenplay" ? (
-        <ScreenplayPrint content={file.content} name={file.name} />
-      ) : null}
-
-      <PasteMarkdownDialog
-        onImport={(text) => loadMarkdownText(text, activeTab.id)}
-        onOpenChange={setIsPasteDialogOpen}
-        open={isPasteDialogOpen}
-      />
-    </main>
+      </main>
+    </CloudLayer>
   );
 }
 

@@ -9,7 +9,7 @@
 
 <p>
   A fast, <strong>local-first</strong> reader for Markdown, PDFs, screenplays, and diagrams, with a browser-style, full-width interface.<br />
-  Open, drop, or paste documents and read them in a clean, distraction-free preview — files never leave your browser, nothing is uploaded.
+  Open, drop, or paste documents and read them in a clean, distraction-free preview — files stay in your browser unless you save them to the cloud.
 </p>
 
 <p>
@@ -38,7 +38,8 @@
 - 🔊 **Read aloud** — text-to-speech playback with play/pause, stop, and adjustable speed.
 - 📊 **Document stats** — live word count, line count, and estimated reading time.
 - 🌗 **Light & dark themes** — system-aware with a manual toggle.
-- 🔒 **Fully local documents** — parsing, rendering, persistence, and read-aloud generation happen in the browser; document content is never uploaded.
+- 🔒 **Local first** — parsing, rendering, persistence, and read-aloud generation happen in the browser; a document is uploaded only when you save it to the cloud.
+- ☁️ **Cloud documents** — sign in with Google, save a document to the cloud from the ⋮ menu, and open it on any device; edits sync both ways.
 
 Markdown is rendered with [react-markdown](https://github.com/remarkjs/react-markdown) using [remark-gfm](https://github.com/remarkjs/remark-gfm) for GitHub-flavored markdown (tables, task lists, strikethrough) and [rehype-sanitize](https://github.com/rehypejs/rehype-sanitize) plus custom URL/image sanitization. HTTP(S) images referenced by a document are fetched directly by the browser, while unsafe URL schemes remain blocked.
 
@@ -58,7 +59,9 @@ While a screenplay is read aloud, the flag button (or F) flags the line being re
 
 PDFs are parsed and rendered in the browser with [PDF.js](https://mozilla.github.io/pdf.js/). Text-based PDFs are converted into a reflowable, read-aloud-friendly view while the original pages remain available in a separate view. Scanned PDFs without an embedded text layer require OCR and are reported as unsupported. Password-protected PDFs are not currently supported.
 
-Document files and extracted content are not uploaded or sent to the app server. The current session, including original PDF data, is persisted locally in IndexedDB.
+Document files and extracted content stay in the browser. The current session, including original PDF data, is persisted locally in IndexedDB.
+
+Signing in is optional. Signed in with Google, **Save to cloud** in a document's ⋮ menu stores that one document in the Reader's [Convex](https://convex.dev) backend (a PDF keeps its original pages too), and **Cloud documents…** in the account menu opens it on any other device. Nothing else is uploaded: documents you never save stay in the browser. A saved document syncs as you edit, a moment after typing stops, and pulls in edits made on another device when its tab holds none of its own; if both devices edited it, the local edit is kept as a copy named "(edited on another device)" rather than overwriting either. **Remove from cloud…** deletes the cloud copy and leaves the open tab as a local document. Limits: 500 documents per account, 5 MB of text and 25 MB per PDF original.
 
 The optional natural read-aloud voice runs on-device after downloading its model on first use. That download does not include document content.
 
@@ -76,6 +79,7 @@ The optional natural read-aloud voice runs on-device after downloading its model
 | PDF        | [PDF.js](https://mozilla.github.io/pdf.js/)                                    |
 | Icons      | [lucide-react](https://lucide.dev)                                             |
 | Theming    | [next-themes](https://github.com/pacocoursey/next-themes)                      |
+| Cloud      | [Convex](https://convex.dev) with [Convex Auth](https://labs.convex.dev/auth)  |
 | Package    | [pnpm](https://pnpm.io)                                                        |
 
 ## Getting Started
@@ -88,6 +92,8 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+Without `NEXT_PUBLIC_CONVEX_URL` the Reader runs fully local and shows no sign-in. To work on the cloud, run `npx convex dev` once to link the `vizstats-reader` Convex project (it writes `.env.local`), and keep it running beside `pnpm dev` while editing `convex/`. The deployment needs `JWT_PRIVATE_KEY`, `JWKS` and `SITE_URL` (Convex Auth) and `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` from a Google OAuth web client whose redirect URI is `https://<deployment>.convex.site/api/auth/callback/google`.
 
 ### Scripts
 
@@ -102,7 +108,9 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ```
 app/                          # Next.js App Router entry (layout, page, metadata)
+convex/                       # Cloud backend: auth, schema, document functions
 components/
+  cloud/                      # Sign-in, cloud documents, sync
   markdown-reader/            # Feature UI, split by concern
     markdown-reader.tsx       # Container: state, tabs, layout
     reader-tabs.tsx           # Browser-style tab strip
@@ -124,6 +132,7 @@ lib/
     mermaid.ts                # Mermaid file detection, wrapping, theme config
     speech, stats, sanitize, document, types
   pdf/                        # PDF.js loading, text extraction, and conversion
+  cloud/                      # Cloud link and change fingerprint
 public/assets/                # Brand logo variants (light/dark)
 ```
 

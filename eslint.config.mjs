@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated coverage report (pnpm test:coverage).
     "coverage/**",
+    // Written by `convex dev`.
+    "convex/_generated/**",
   ]),
 ]);
 

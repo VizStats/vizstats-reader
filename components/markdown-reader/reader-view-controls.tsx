@@ -144,11 +144,14 @@ function MenuToggle({
 // Document actions used now and then, kept behind one button so the toolbar
 // shows only what is used all the time.
 export function DocumentActionsMenu({
+  children,
   kind,
   onDownload,
   onOpenFile,
   onPaste,
 }: {
+  // More items at the foot of the menu, such as the document's cloud copy.
+  children?: ReactNode;
   kind: LoadedFile["kind"];
   onDownload: () => void;
   onOpenFile: () => void;
@@ -222,6 +225,7 @@ export function DocumentActionsMenu({
             />
           </>
         ) : null}
+        {children}
       </DropdownMenuContent>
     </DropdownMenu>
   );
