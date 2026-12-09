@@ -1,16 +1,11 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
+import { Monitor, Moon, Palette, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-} from "@/components/ui/dropdown-menu";
 import {
   Tooltip,
   TooltipContent,
@@ -49,30 +44,46 @@ function useCurrentTheme() {
   return { currentTheme, setTheme };
 }
 
-/** The theme as a choice of three, for a menu such as the account's. */
+// The menu row's order, which reads from "follow the device" to the two fixed
+// choices.
+const MENU_THEMES: readonly Theme[] = ["system", "light", "dark"];
+
+/**
+ * The theme as one menu row: its name, then the three choices as icons in a
+ * segmented control. Each icon is still a menu radio item, so the arrow keys
+ * reach it and a screen reader hears its name.
+ */
 export function ThemeMenuItems() {
   const { currentTheme, setTheme } = useCurrentTheme();
 
   return (
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>Theme</DropdownMenuLabel>
-      <DropdownMenuRadioGroup onValueChange={setTheme} value={currentTheme}>
-        {THEMES.map((theme) => {
+    <div className="flex items-center gap-2 py-1 pr-1 pl-2 text-sm">
+      <Palette aria-hidden="true" className="size-4 text-muted-foreground" />
+      <span className="mr-auto">Theme</span>
+      <MenuPrimitive.RadioGroup
+        aria-label="Theme"
+        className="flex gap-0.5 rounded-full bg-muted p-0.5"
+        onValueChange={setTheme}
+        value={currentTheme}
+      >
+        {MENU_THEMES.map((theme) => {
           const { icon: Icon, label } = THEME_DETAILS[theme];
 
           return (
-            <DropdownMenuRadioItem
+            <MenuPrimitive.RadioItem
+              aria-label={label}
+              className="grid size-7 cursor-default place-items-center rounded-full text-muted-foreground outline-hidden transition-colors select-none data-checked:bg-background data-checked:text-foreground data-checked:shadow-xs dark:data-checked:bg-foreground/15 data-highlighted:text-foreground data-highlighted:ring-2 data-highlighted:ring-ring/50"
               closeOnClick={false}
               key={theme}
+              title={label}
               value={theme}
             >
-              <Icon aria-hidden="true" />
-              {label}
-            </DropdownMenuRadioItem>
+              <Icon aria-hidden="true" className="size-4" />
+            </MenuPrimitive.RadioItem>
           );
         })}
-      </DropdownMenuRadioGroup>
-    </DropdownMenuGroup>
+      </MenuPrimitive.RadioGroup>
+    </div>
   );
 }
 
