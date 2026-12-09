@@ -201,9 +201,12 @@ export function SingleReaderView({
                         "w-full px-3 pt-3 pb-24 sm:px-6 sm:pt-6 sm:pb-28",
                         getPageColumnClass(file),
                       )
-                    : "flex min-h-full w-full items-center justify-center p-4 sm:p-6",
+                    : "relative flex min-h-full w-full items-center justify-center p-4 sm:p-6",
                 )}
               >
+                {file ? null : (
+                  <div aria-hidden="true" className="reader-light-beam" />
+                )}
                 {file ? (
                   <PaperSheet file={file}>
                     <DocumentPreview
@@ -225,7 +228,7 @@ export function SingleReaderView({
                     />
                   </PaperSheet>
                 ) : (
-                  <div className="flex w-full max-w-md flex-col gap-4">
+                  <div className="relative flex w-full max-w-md flex-col gap-4">
                     {activeTab.error ? (
                       <Alert variant="destructive">
                         <AlertCircle aria-hidden="true" />

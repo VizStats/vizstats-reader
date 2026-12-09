@@ -169,6 +169,71 @@
     background: var(--background);
   }
 
+  /* The opening page's light: two soft shafts fanning from the canvas's top
+     left corner, a glow where they enter, and a fade with distance. It sits
+     behind the card, takes no clicks, and never moves. */
+  .reader-light-beam {
+    /* White light with a touch of sun in the main ray and of teal in the
+       second. */
+    --beam: oklch(0.98 0.06 85);
+    --beam-second: oklch(0.94 0.06 210);
+    --beam-glow: oklch(0.99 0.045 85 / 85%);
+    --wash-near: oklch(1 0 0 / 50%);
+    --wash-far: oklch(0.45 0 0 / 12%);
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .dark .reader-light-beam {
+    --beam: oklch(0.93 0.03 210 / 13%);
+    --beam-second: var(--beam);
+    --beam-glow: oklch(0.93 0.03 210 / 9%);
+    --wash-near: oklch(0.93 0.03 210 / 4.5%);
+    --wash-far: transparent;
+  }
+
+  .reader-light-beam::before,
+  .reader-light-beam::after {
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  .reader-light-beam::before {
+    background:
+      conic-gradient(
+        from 100deg at 0 0,
+        transparent 0deg,
+        var(--beam) 9deg,
+        transparent 18deg,
+        transparent 22deg,
+        var(--beam-second) 25deg,
+        transparent 30deg
+      ),
+      radial-gradient(circle at 0 0, var(--beam-glow), transparent 32%);
+    filter: blur(14px);
+    mask-image: radial-gradient(
+      circle at 0 0,
+      black 0%,
+      oklch(0 0 0 / 45%) 50%,
+      transparent 95%
+    );
+  }
+
+  /* A wash across the whole canvas, so the shafts read as light in the room
+     rather than stripes painted on it. In light mode it also shades the far
+     side a touch, since white light on a near-white canvas needs a darker
+     ground to show against. */
+  .reader-light-beam::after {
+    background: radial-gradient(
+      ellipse 120% 110% at 0 0,
+      var(--wash-near),
+      var(--wash-far)
+    );
+  }
+
   /* Every menu, popover and floating bar shares one lifted surface. */
   .overlay-surface {
     background: var(--popover);
