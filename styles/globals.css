@@ -171,7 +171,9 @@
 
   /* The opening page's light: two soft shafts fanning from the canvas's top
      left corner, a glow where they enter, and a fade with distance. It sits
-     behind the card, takes no clicks, and never moves. */
+     behind the card and takes no clicks. The rays sway and brighten slowly,
+     and the glow breathes on its own clock, so the light shimmers without
+     ever repeating in step; with reduced motion it holds still. */
   .reader-light-beam {
     /* White light with a touch of sun in the main ray and of teal in the
        second. */
@@ -187,10 +189,10 @@
   }
 
   .dark .reader-light-beam {
-    --beam: oklch(0.93 0.03 210 / 13%);
+    --beam: oklch(0.93 0.03 210 / 8%);
     --beam-second: var(--beam);
-    --beam-glow: oklch(0.93 0.03 210 / 9%);
-    --wash-near: oklch(0.93 0.03 210 / 4.5%);
+    --beam-glow: oklch(0.93 0.03 210 / 6%);
+    --wash-near: oklch(0.93 0.03 210 / 3%);
     --wash-far: transparent;
   }
 
@@ -202,6 +204,12 @@
   }
 
   .reader-light-beam::before {
+    /* Past the canvas's right and bottom edges, so the rays never show an
+       end as they sway. */
+    animation: reader-beam-sway 11s ease-in-out infinite alternate;
+    bottom: -15%;
+    right: -15%;
+    transform-origin: 0 0;
     background:
       conic-gradient(
         from 100deg at 0 0,
@@ -217,8 +225,8 @@
     mask-image: radial-gradient(
       circle at 0 0,
       black 0%,
-      oklch(0 0 0 / 45%) 50%,
-      transparent 95%
+      oklch(0 0 0 / 45%) 45%,
+      transparent 82%
     );
   }
 
@@ -227,11 +235,41 @@
      side a touch, since white light on a near-white canvas needs a darker
      ground to show against. */
   .reader-light-beam::after {
+    animation: reader-beam-glow 7s ease-in-out infinite alternate;
     background: radial-gradient(
       ellipse 120% 110% at 0 0,
       var(--wash-near),
       var(--wash-far)
     );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reader-light-beam::before,
+    .reader-light-beam::after {
+      animation: none;
+    }
+  }
+
+  @keyframes reader-beam-sway {
+    from {
+      opacity: 0.75;
+      transform: rotate(-1.5deg);
+    }
+
+    to {
+      opacity: 1;
+      transform: rotate(1.5deg);
+    }
+  }
+
+  @keyframes reader-beam-glow {
+    from {
+      opacity: 0.7;
+    }
+
+    to {
+      opacity: 1;
+    }
   }
 
   /* Every menu, popover and floating bar shares one lifted surface. */
