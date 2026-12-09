@@ -3,7 +3,7 @@
 import { Cloud, LogIn, LogOut } from "lucide-react";
 
 import { useCloud } from "@/components/cloud/cloud-layer";
-import { ThemeMenuItems } from "@/components/mode-toggle";
+import { ModeToggle, ThemeMenuItems } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,11 +22,18 @@ const SIZES = {
   header: { account: "mb-0.5 size-9", signIn: "mb-0.5 h-8 px-3" },
 };
 
+// At the top, signed out, the theme sits beside Sign in; it appears with it,
+// so the strip never shifts. A phone keeps its theme in the dock.
+function HeaderThemeToggle() {
+  return <ModeToggle className="mb-0.5 size-8 shrink-0 rounded-full" />;
+}
+
 /**
  * Signing in, which only matters for documents kept in the cloud. Signed
  * out it is a labelled Sign in button, so it reads as one beside the icon
  * buttons; signed in, the account's picture opens the cloud documents and
- * signing out. Nothing shows in a build without a cloud.
+ * signing out. At the top, signed out or in a build without a cloud, the
+ * theme button sits beside it; signed in, the theme is in the account menu.
  */
 export function AccountButton({
   placement = "header",
@@ -36,23 +43,32 @@ export function AccountButton({
   const sizes = SIZES[placement];
   const cloud = useCloud();
 
-  if (!cloud || cloud.isLoading) {
+  const isHeader = placement === "header";
+
+  if (!cloud) {
+    return isHeader ? <HeaderThemeToggle /> : null;
+  }
+
+  if (cloud.isLoading) {
     return null;
   }
 
   if (!cloud.isSignedIn) {
     return (
-      <Button
-        className={cn("shrink-0 gap-1.5 rounded-full", sizes.signIn)}
-        onClick={cloud.signIn}
-        size="sm"
-        title="Sign in to keep documents in the cloud"
-        type="button"
-        variant="secondary"
-      >
-        <LogIn aria-hidden="true" />
-        Sign in
-      </Button>
+      <div className="flex shrink-0 items-center gap-1">
+        {isHeader ? <HeaderThemeToggle /> : null}
+        <Button
+          className={cn("shrink-0 gap-1.5 rounded-full", sizes.signIn)}
+          onClick={cloud.signIn}
+          size="sm"
+          title="Sign in to keep documents in the cloud"
+          type="button"
+          variant="secondary"
+        >
+          <LogIn aria-hidden="true" />
+          Sign in
+        </Button>
+      </div>
     );
   }
 

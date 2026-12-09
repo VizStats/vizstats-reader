@@ -599,8 +599,9 @@ export function MarkdownReader() {
       </div>
     </>
   ) : null;
-  // The theme sits at the dock's end while signed out (signed in, it moves to
-  // the account menu); local storage lives in the ⋮ menu.
+  // Signed out, the theme sits beside Sign in at the top on a computer and in
+  // the app's own pill on a phone; signed in, it moves to the account menu.
+  // Local storage lives in the ⋮ menu.
   const dock = isPhone ? (
     <PhoneDock
       actions={documentActions}
@@ -635,8 +636,6 @@ export function MarkdownReader() {
         />
 
         {documentActions}
-
-        <DockThemeToggle divider />
       </div>
     </div>
   );
@@ -805,26 +804,16 @@ export function MarkdownReader() {
   );
 }
 
-// The dock's theme button, which gives way to the account menu's theme choice
-// once someone signs in, its divider with it.
-function DockThemeToggle({ divider = false }: { divider?: boolean }) {
+// The phone's theme button, which gives way to the account menu's theme
+// choice once someone signs in.
+function DockThemeToggle() {
   const cloud = useCloud();
 
   if (cloud?.isSignedIn) {
     return null;
   }
 
-  return (
-    <>
-      {divider ? (
-        <span
-          aria-hidden="true"
-          className="mx-1 h-5 w-px shrink-0 bg-foreground/10"
-        />
-      ) : null}
-      <ModeToggle className="size-8 shrink-0 rounded-full" />
-    </>
-  );
+  return <ModeToggle className="size-8 shrink-0 rounded-full" />;
 }
 
 // Shown until the saved session loads, so a reload never flashes the empty
